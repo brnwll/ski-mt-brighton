@@ -28,7 +28,7 @@ function badSpot(x,z,dx,dz){const at=(s,u=0)=>[x+dx*s-dz*u,z+dz*s+dx*u];
  for(const l of LIFTS)if(hypot(x-l.lp.x,z-l.lp.z)<16)return'Too close to the lift line';
  for(const j of CJ)if(hypot(x-j.x,z-j.z)<12)return'There is already a jump here';
  const a=at(2),b=at(20);if(gh(...a)-gh(...b)<1.5)return'Point downhill on a steeper spot';return''}
-function startBuild(){if(P.st!='ski'||P.air||B.on)return;if(hypot(P.vx,P.vz)>4.5){say('Stop first, then build',1.4);return}
+function startBuild(){if(P.st!='ski'||P.air||B.on)return;if(hypot(P.vx,P.vz)>9){say('Slow down first, then build',1.4);return}
  const dx=sin(P.h),dz=cos(P.h),x=P.x+dx*6,z=P.z+dz*6,bad=badSpot(x,z,dx,dz);if(bad){say(bad,1.8);return}
  const done=CJ.filter(j=>j.done);if(done.length>=6)melt(done[0]);endRace();
  const j={x,z,dx,dz,h:.12,k:3.2,done:0};CJ.push(j);Object.assign(B,{on:1,j,dig:0,fr:0,pack:0,warn:0,ph:0,hold:0});P.st='build';P.vx=P.vy=P.vz=0;tkl=null;stand();shape(j);say(TOUCH?'Hold Shovel to build':'Hold Space to shovel',2.6);B.side=1;thump(200,.2)}
@@ -44,7 +44,7 @@ function finishJ(){const j=B.j,big=j.h>LIMIT;j.done=1;shape(j);saveJ();B.last=j;
  say(`${ft(j.h)} ft jump  ·  ${big?'the patrol was too late':'ready to ride'}`,2.6);hike()}
 // back up the hill for a run at your jump
 function runIn(j){let best=null;for(let s=14;s<=64;s+=2){const x=j.x-j.dx*s,z=j.z-j.dz*s;if(!inPoly(x,z)||gh(x,z)<gh(x+j.dx*2,z+j.dz*2)+.05&&s>24)break;if(![...(grid.get(gk(x,z))||[])].some(c=>hypot(c.x-x,c.z-z)<1.6))best=[x,z]}return best}
-function hike(){const j=B.last;if(!j||P.st!='ski')return;const p=runIn(j);if(!p)return;const f=$('fade');f.style.opacity=.9;setTimeout(()=>f.style.opacity=0,240);place(p[0],p[1],atan2(j.x-p[0],j.z-p[1]),3)}
+function hike(){const j=B.last;if(!j||(P.st!='ski'&&P.st!='crash'))return;const p=runIn(j);if(!p)return;const f=$('fade');f.style.opacity=.9;setTimeout(()=>f.style.opacity=0,240);place(p[0],p[1],atan2(j.x-p[0],j.z-p[1]),3)}
 
 function buildT(dt){if(P.st!='build'&&B.on){B.on=0;shov.visible=false;if(!B.j.done)melt(B.j)}
  const j=B.j;B.tm=(B.tm||0)+dt;
@@ -74,9 +74,13 @@ function buildT(dt){if(P.st!='build'&&B.on){B.on=0;shov.visible=false;if(!B.j.do
 function landedTrick(name,t){if(!FR.some(w=>w.st=='watch'))return;FR.forEach(w=>w.hop=1.6);if(name||t>1)bubble(FR[(rnd()*3)|0],['YEAH!!','That was sick!','Do it again!','No way!!'][(rnd()*4)|0],2)}
 
 /* context buttons: what you can do right now */
-let actK='';function acts(){let L=[];const sp=hypot(P.vx,P.vz);if(B.on){if(!B.smash&&!B.pack)L=[['dig','Shovel','Space'],...(B.fr?[]:[['friends','Call friends','F']]),['done','Done','Enter'],['cancel','Knock it down','Esc']]}
- else if(P.st=='ski'&&!P.air&&!race.on&&P.ghost<2&&$('rslt').hidden){if(sp<4.5&&!LIFTS.some(l=>hypot(P.x-l.lp.x,P.z-l.lp.z)<14))L.push(['build','Build a jump','J']);if(B.last&&sp<9&&hypot(P.x-B.last.x,P.z-B.last.z)<190&&((P.x-B.last.x)*B.last.dx+(P.z-B.last.z)*B.last.dz)>4)L.push(['hike','Hike back up','H'])}
- const k=L.map(a=>a[0]).join();if(k!==actK){actK=k;$('act').innerHTML=L.map(a=>`<button data-b="${a[0]}"${a[0]=='dig'||a[0]=='build'?' class="pri"':''}>${a[1]}${TOUCH?'':` <kbd>${a[2]}</kbd>`}</button>`).join('')}
+// on a phone the buttons say what they do in the air
+let padK=-1;const padT=()=>{const a=P.air&&P.st=='ski'&&P.t>.04?1:0;if(a===padK)return;padK=a;for(const[k,g,s]of[['down','Slow','Back flip'],['up','Go','Front flip'],['jump','Hop','Grab']]){const b=document.querySelector(`#touch [data-k=${k}]`);b.textContent=a?s:g;b.classList.toggle('air',!!a)}};
+let actK='',stopd=false,slowd=false;function acts(){if(TOUCH)padT();let L=[];const sp=hypot(P.vx,P.vz);
+ // stay out of the way while skiing: show up near a standstill, and don't flicker if you creep a little
+ stopd=sp<(stopd?2.2:.9);slowd=sp<(slowd?4.5:2.5);if(B.on){if(!B.smash&&!B.pack)L=[['dig','Shovel','Space'],...(B.fr?[]:[['friends','Call friends','F']]),['done','Done','Enter'],['cancel','Knock it down','Esc']]}
+ else if((P.st=='ski'||P.st=='crash')&&!P.air&&!race.on&&P.ghost<2&&$('rslt').hidden){if(stopd&&P.st=='ski'&&!LIFTS.some(l=>hypot(P.x-l.lp.x,P.z-l.lp.z)<14))L.push(['build','Build a jump','J']);if(B.last&&(slowd||P.st=='crash')&&hypot(P.x-B.last.x,P.z-B.last.z)<190&&((P.x-B.last.x)*B.last.dx+(P.z-B.last.z)*B.last.dz)>4)L.push(['hike','Hike back up','H'])}
+ const k=L.map(a=>a[0]).join();if(k!==actK){actK=k;$('act').innerHTML=L.map(a=>`<button data-b="${a[0]}"${a[0]=='dig'?' class="pri"':''}>${a[1]}${TOUCH?'':` <kbd>${a[2]}</kbd>`}</button>`).join('')}
  const m=$('siz');m.hidden=!B.on;if(B.on){const h=B.j.h,c=h>LIMIT?'#ff5a3c':h>1.1?'#ffd84a':'#7be08a';$('szt').textContent=B.pack?'Packing…':`${ft(h)} ft${h>LIMIT?'  ·  too big!':''}`;$('szb').style.width=h/HMAX*100+'%';$('szb').style.background=c;$('szp').textContent=PT.st=='in'&&!B.smash?`Patrol in ${max(0,ceil(PT.eta-PT.t))} s`:'Patrol limit: 5 ft'}}
 const ceil=Math.ceil;
 $('act').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-b]');if(b&&b.dataset.b=='dig'){e.preventDefault();B.hold=1;try{$('act').setPointerCapture(e.pointerId)}catch(x){}}});for(const n of['pointerup','pointercancel','lostpointercapture'])$('act').addEventListener(n,()=>B.hold=0);

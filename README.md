@@ -26,7 +26,7 @@ Open `index.html` in a browser. It needs an internet connection the first time, 
 | M or Esc | Trail map and menu |
 | N | Sound on or off |
 
-Phones and tablets get on-screen buttons. Ski into the coloured ring at the bottom of a lift to ride it. Time speeds up until you reach the top. You slide off facing uphill, so turn around to head down the run.
+Phones and tablets get on-screen buttons: in the air, Slow becomes Backflip, Go becomes Front flip, Hop becomes Grab, and the arrows spin. Stop on open snow and a Build a jump button appears. Ski into the coloured ring at the bottom of a lift to ride it. Time speeds up until you reach the top. You slide off facing uphill, so turn around to head down the run.
 
 ### Building jumps
 
