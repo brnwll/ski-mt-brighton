@@ -74,6 +74,12 @@ p{margin:0}
 #rslt{position:absolute;left:50%;top:15%;transform:translateX(-50%);background:var(--snow);color:var(--ink);border-radius:8px;padding:20px 24px 18px;width:min(380px,90vw);text-align:center;box-shadow:0 8px 40px #0a152b77}
 #rslt b{display:block;font-size:54px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}#rslt .row{justify-content:center;margin-top:14px}
 .tc #clock{left:calc(16px + env(safe-area-inset-left));top:calc(124px + env(safe-area-inset-top));transform:none;min-width:112px;padding:8px 14px 4px}.tc #clock b{font-size:30px}.tc #rslt{top:calc(190px + env(safe-area-inset-top))}
+#thumb{--o:.7;position:absolute;left:0;top:0;width:120px;height:120px;opacity:0;transition:opacity .25s;pointer-events:none}#thumb.on{opacity:var(--o)}
+#thumb::before{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #14213d55,inset 0 0 0 2px #14213d33}
+#thumb i{position:absolute;left:38px;top:38px;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 2px 10px #0005}
+#thumb svg{position:absolute;left:50px;width:20px;height:20px;color:#fff;opacity:.75}#thumb .u{top:8px}#thumb .d{bottom:8px}
+#thumb[data-s=up] .u,#thumb[data-s=down] .d{opacity:1;color:var(--go);transform:scale(1.6)}#thumb[data-s=up] i{background:#7be08a}#thumb[data-s=down] i{background:#ff8a6a}
+.tc.sw #touch{display:none}.tc.sw #act{bottom:calc(34px + env(safe-area-inset-bottom))}.tc.sw #ride{bottom:calc(40px + env(safe-area-inset-bottom))}
 #act{position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:min(92vw,680px)}
 #act:empty{display:none}#act button{height:46px;padding:3px 16px 0;border-radius:8px;background:#14213de0;color:#fff;font-size:16px;touch-action:none}#act .pri{background:var(--go)}#act button:active{filter:brightness(1.3)}
 #act kbd{font:700 13px/1 var(--f);background:#ffffff2e;border-radius:4px;padding:5px 6px 2px;margin-left:5px}
@@ -106,6 +112,7 @@ p{margin:0}
   <div id="msg" role="status"></div>
   <div id="clock" hidden><b id="clt">0.00</b><span id="clg"></span></div>
   <div id="rslt" role="status" hidden><h2>Slalom</h2><b id="rst"></b><p id="rsn"></p><div class="row"><button class="go" id="again" style="font-size:17px;min-height:46px;padding:4px 18px 0">Race again</button><button class="ib" id="rsx" style="height:46px">Keep riding</button></div></div>
+  <div id="thumb" aria-hidden="true"><svg class="u" viewBox="0 0 24 24"><path d="M12 5 3 17h18z" fill="currentColor"/></svg><svg class="d" viewBox="0 0 24 24"><path d="M12 19 3 7h18z" fill="currentColor"/></svg><i id="tdot"></i></div>
   <div id="siz" hidden><b id="szt"></b><div><u></u><i id="szb"></i></div><span id="szp"></span></div>
   <div id="act"></div>
   <div id="ride" hidden><span id="rt"></span><div><i id="rb"></i></div></div>
@@ -129,6 +136,8 @@ p{margin:0}
     <div id="st"></div>
     <div><h2>Ride on</h2><div class="seg" data-rd></div></div>
   <div><h2>Time of day</h2><div class="seg" data-tod></div></div>
+    <div hidden><h2>Phone controls</h2><div class="seg" data-ct></div></div>
+    <div hidden><h2>Swipe steering</h2><div class="seg" data-se></div></div>
     <div class="row"><div class="seg" id="fl"></div><button class="ib" id="melt" style="height:46px" hidden>Clear my jumps</button><button class="ib" id="lodge" style="height:46px">Go to the lodge</button></div>
     <div class="keys kb" id="kb2"></div>
   </div>

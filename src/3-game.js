@@ -63,10 +63,10 @@ function audio(){if(ac){ac.resume();return}const A=window.AudioContext||window.w
 const thump=(fr,v)=>{if(!ac||!snd)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.setValueAtTime(fr,t);o.frequency.exponentialRampToValueAtTime(fr*.4,t+.16);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(mg);o.start();o.stop(t+.22)};
 
 /* ---------- player state ---------- */
-const P={x:0,y:0,z:0,vx:0,vy:0,vz:0,h:0,st:'ski',air:false,sv:0,turn:0,skid:0,t:0,lift:null,ch:-1,tu:0,ghost:0,n:V(0,1,0),spin:0,pa:0,ph:0,spinA:0,gt:0,grab:0,sw:0,tw:0,pk:false,pipe:false,mg:false,flip:0,fv:0,tu:0,td:0,tj:0,bd:0,bu:0,kd:0,ku:0,cjp:false,hu:0,hd:0,hj:0,own:false,fy:0,ht:0,li:0},stat={top:0,vert:0,rides:0};
+const P={x:0,y:0,z:0,vx:0,vy:0,vz:0,h:0,st:'ski',air:false,sv:0,turn:0,skid:0,t:0,lift:null,ch:-1,tu:0,ghost:0,n:V(0,1,0),spin:0,pa:0,ph:0,spinA:0,gt:0,grab:0,sw:0,tw:0,pk:false,pipe:false,mg:false,flip:0,fv:0,gs:0,gf:0,ramp:false,tu:0,td:0,tj:0,bd:0,bu:0,kd:0,ku:0,cjp:false,hu:0,hd:0,hj:0,own:false,fy:0,ht:0,li:0},stat={top:0,vert:0,rides:0};
 const K={left:0,right:0,up:0,down:0,jump:0,hop:0};let ts=1,playing=false,paused=false,start='red';
 const msgEl=$('msg');let msgT=0;const say=(t,s=2.2)=>{if(msgEl.textContent!==t)msgEl.textContent=t;msgEl.style.opacity=1;msgT=s};
-function place(x,z,h,sp=0){P.flip=P.fv=P.bd=P.bu=0;endRace();rhy.n=0;P.mg=false;P.li=P.ht=0;Object.assign(P,{x,z,y:gh(x,z),h,vx:sin(h)*sp,vz:cos(h)*sp,vy:0,st:'ski',air:false,sv:0,turn:0,ghost:2.5,pa:0,grab:0,tw:0,pipe:false,lift:null,ch:-1});for(const l of LIFTS)l.mine=-1;gn(x,z,P.n);tkl=null;camSnap=true;ts=1}
+function place(x,z,h,sp=0){P.flip=P.fv=P.bd=P.bu=P.gs=P.gf=0;endRace();rhy.n=0;P.mg=false;P.li=P.ht=0;Object.assign(P,{x,z,y:gh(x,z),h,vx:sin(h)*sp,vz:cos(h)*sp,vy:0,st:'ski',air:false,sv:0,turn:0,ghost:2.5,pa:0,grab:0,tw:0,pipe:false,lift:null,ch:-1});for(const l of LIFTS)l.mine=-1;gn(x,z,P.n);tkl=null;camSnap=true;ts=1}
 let camSnap=true;
 // off the lift you keep gliding the way it was carrying you; turning around is up to you
 function unload(l){place(l.up.x,l.up.z,l.yaw,2.6)}
@@ -91,7 +91,7 @@ function raceStep(dt){const s=RC.S(P.x,P.z),c=RC.U(P.x,P.z);
  race.ps=s;race.pc=c;if(s>=RC.fin)finish()}
 function finish(){const t=race.t+race.pen,b=race.b,nb=!b||t<b.t;race.rec.push([P.x,P.y,P.z,P.h].map(v=>round(v*100)/100));if(nb)store.set('slalom-'+rider,JSON.stringify({t:round(t*100)/100,g:race.rec}));race.on=race.run=0;race.res=null;ghost.visible=false;paintGates();$('clock').hidden=true;msgEl.style.opacity=0;msgT=0;beep(1180,.12);setTimeout(()=>beep(1560,.25),150);
  $('rst').textContent=fmt(t)+' s';$('rsn').textContent=[nb?(b?`New best, by ${fmt(b.t-t)} s`:'Your first time posted'):`${fmt(t-b.t)} s off your best of ${fmt(b.t)}`,race.miss?`${race.miss} missed ${race.miss==1?'gate':'gates'}, +${race.pen} s`:'Clean run'].join('  ·  ');$('rslt').hidden=false;race.show=14}
-const dropMog=()=>{const[x,z]=MG.at(6,2),[a,b]=MG.at(40,3);place(x,z,atan2(a-x,b-z),3.5);say(TOUCH?'Tap left, right, left, right':'Tap ← → ← → with the bumps',4)};
+const dropMog=()=>{const[x,z]=MG.at(6,2),[a,b]=MG.at(40,3);place(x,z,atan2(a-x,b-z),3.5);say(SW.on?'Quick swipes: left, right, left, right':TOUCH?'Tap left, right, left, right':'Tap ← → ← → with the bumps',4)};
 const go2=id=>id=='moguls'?dropMog():id=='slalom'?startRace():id=='park'?dropPark():dropAt(byId[id]);
 function toLodge(){const x=wx(333),z=wz(150);place(x,z,atan2(-1,.8));P.h=atan2(byId.black.lp.x-x,byId.black.lp.z-z)}
 
@@ -99,10 +99,14 @@ function crash(m='Wipeout!'){if(P.st!='ski'||P.ghost>0)return;P.st='crash';P.fli
 function collide(){const s=hypot(P.vx,P.vz),X=floor(P.x/8)+500,Z=floor(P.z/8)+500;if(P.ghost<=0&&P.y-gh(P.x,P.z)<3)for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const L=grid.get((X+i)*1000+Z+j);if(L)for(const c of L){const dx=P.x-c.x,dz=P.z-c.z,d=hypot(dx,dz),r=c.r+.28;if(d<r){const nx=dx/(d||1),nz=dz/(d||1),vn=P.vx*nx+P.vz*nz;P.x=c.x+nx*r;P.z=c.z+nz*r;if(vn<0){P.vx-=vn*nx*1.2;P.vz-=vn*nz*1.2}if(-vn>4)crash()}}}
  for(const b of boxes){const dx=P.x-b.x,dz=P.z-b.z,u=dx*b.c+dz*b.s,w=-dx*b.s+dz*b.c;if(abs(u)<b.a+.3&&abs(w)<b.b+.3&&P.y<gh(b.x,b.z)+7){const pu=b.a+.3-abs(u),pw=b.b+.3-abs(w);let nx,nz,q;if(pu<pw){q=pu;nx=b.c*Math.sign(u);nz=b.s*Math.sign(u)}else{q=pw;nx=-b.s*Math.sign(w);nz=b.c*Math.sign(w)}P.x+=nx*q;P.z+=nz*q;const vn=P.vx*nx+P.vz*nz;if(vn<0){P.vx-=vn*nx;P.vz-=vn*nz}if(-vn>6)crash()}}
  if(!inPoly(P.x,P.z)){let m=1e9,bx=0,bz=0;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[j],b=poly[i],dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((P.x-a[0])*dx+(P.z-a[1])*dz)/(dx*dx+dz*dz),0,1),x=a[0]+dx*t,z=a[1]+dz*t,d=hypot(P.x-x,P.z-z);if(d<m){m=d;bx=x;bz=z}}const nx=(bx-P.x)/(m||1),nz=(bz-P.z)/(m||1);P.x=bx+nx*.35;P.z=bz+nz*.35;const vn=P.vx*nx+P.vz*nz;if(vn<0){P.vx-=vn*nx*1.1;P.vz-=vn*nz*1.1;P.vx*=.97;P.vz*=.97}say('Edge of the ski area',1.2)}}
+// seconds until touchdown, following the flight path down the real slope
+function airLeft(){for(let t=.06;t<4;t+=.06)if(P.y+P.vy*t-4.905*t*t<=gh(P.x+P.vx*t,P.z+P.vz*t))return t-.03;return 4}
+// swipe controls use the exact path; keyboard and buttons keep the simpler estimate they were tuned with
+const timeUp=h=>SW.on?airLeft():(P.vy+sqrt(P.vy*P.vy+19.62*max(0,h)))/9.81;
 function land(g){const n=P.n;P.y=g;gn(P.x,P.z,n);const vn=P.vx*n.x+P.vy*n.y+P.vz*n.z;P.vx-=vn*n.x;P.vy-=vn*n.y;P.vz-=vn*n.z;P.air=false;P.sv=P.vy;P.grab=0;
  const sp=sqrt(P.vx*P.vx+P.vy*P.vy+P.vz*P.vz),hx=sin(P.h),hz=cos(P.h),hn=hx*n.x+hz*n.z,al=sp>1?(P.vx*hx+P.vy*0+P.vz*hz-hn*(P.vx*n.x+P.vy*n.y+P.vz*n.z))/sqrt(max(.02,1-hn*hn))/sp:1;
  ps.land=clamp(-vn/6,0,1);thump(80,clamp(-vn*.06,.05,.5));for(let i=0;i<min(30,-vn*6);i++)spray(P.x,P.y,P.z,P.vx*.6,.6,P.vz*.6);
- const pa=P.pa,fr_=abs(P.flip-round(P.flip/(2*PI))*2*PI),nf=round(abs(P.flip)/(2*PI)),bk_=P.flip<0;P.pa=0;P.flip=P.fv=0;if(fr_>1.05){crash(fr_>2.2?'Landed on your head!':'Came up short on the flip!');return}
+ const pa=P.pa,fr_=abs(P.flip-round(P.flip/(2*PI))*2*PI),nf=round(abs(P.flip)/(2*PI)),bk_=P.flip<0;P.pa=0;P.flip=P.fv=P.gs=P.gf=0;if(fr_>1.05){crash(fr_>2.2?'Landed on your head!':'Came up short on the flip!');return}
  if(-vn>(P.mg?8.5:P.own?18:12.5)||(abs(al)<.3&&sp>9&&!(pa&&abs(P.spinA)<.5))){crash();return}
  if(al<-.3){P.h+=PI;if(rider=='board')P.sw^=1;else P.tw=PI} // landed backwards: ride out switch, or whip the skis round
  const deg=round(abs(P.spinA)/PI)*180,trick=trickName(nf,bk_,deg,P.gt>.25);if(P.t>.62||nf){stat.air=max(stat.air||0,P.t);say([trick||(pa?'Out of the pipe':P.t>1.1?'Big air':'Clean landing'),P.t.toFixed(1)+' s of air'].join('  ·  '),1.9);if(P.own)landedTrick(trick,P.t)}}
@@ -114,7 +118,7 @@ function shortTurn(d){ // one quick turn: pole plant, a puff of snow, and the rh
  const sp=hypot(P.vx,P.vz),px=cos(P.h)*d,pz=-sin(P.h)*d;if(sp>2.5)for(let i=0;i<12;i++)spray(P.x-sin(P.h)*.4,P.y+.05,P.z-cos(P.h)*.4,P.vx*.5+px*2.2,1,P.vz*.5+pz*2.2,.8);
  if(rhy.n>=4)say(`Rhythm ${rhy.n}`,1)}
 function step(dt){if((rhy.t+=dt)>1.3&&rhy.n){if(rhy.n>=6)say(`${rhy.n} quick turns in a row`,1.8);stat.rhy=max(stat.rhy||0,rhy.n);rhy.n=0}if(!P.mg){P.li=0;P.ht=0} // one physics tick
- const G=9.81,n=gn(P.x,P.z,P.n);P.ghost=max(0,P.ghost-dt);const inp=K.right-K.left;P.turn+=(inp-P.turn)*(1-exp(-dt*(P.mg?20:inp?7:10)));
+ const G=9.81,n=gn(P.x,P.z,P.n);P.ghost=max(0,P.ghost-dt);const inp=K.right-K.left;P.turn+=(inp-P.turn)*(1-exp(-dt*(P.mg?20:SW.on?15:inp?7:10)));
  const sp=sqrt(P.vx*P.vx+P.vy*P.vy+P.vz*P.vz);
  if(P.st=='crash'){P.t+=dt;const k=exp(-dt*2.2);P.vx*=k;P.vz*=k;P.x+=P.vx*dt;P.z+=P.vz*dt;collide();P.y=gh(P.x,P.z);if(P.t>1.7){P.st='ski';P.air=false;P.pa=0;P.vx=P.vz=P.vy=0;P.ghost=.6;const g=hypot(n.x,n.z);if(g>.05)P.h=atan2(n.x,n.z)}return}
  const pk=inPark(P.x,P.z),ps_=pk?PK.S(P.x,P.z):0,pu_=pk?PK.U(P.x,P.z):0,pipe=pk&&pipeIn(ps_,pu_);const mg=!pk&&inMog(P.x,P.z);P.mg=mg;const cj=!pk&&CJ.length>0&&nearCJ(P.x,P.z);if(mg)P.fy=mogLine(P.x,P.z);P.pk=pk;P.pipe=pipe||(P.air&&P.pa!==0);
@@ -122,19 +126,21 @@ function step(dt){if((rhy.t+=dt)>1.3&&rhy.n){if(rhy.n>=6)say(`${rhy.n} quick tur
  // a button first pressed on the ramp is the start of a trick, not a tuck or a brake
  const ramp=!P.air&&(cj||(pk&&abs(pu_-JU)<7&&JUMPS.some(j=>ps_>j.s-j.k-1&&ps_<=j.s+.5))),hold=ramp?0:dt;P.tu=K.up?P.tu+hold:0;P.td=K.down?P.td+hold:0;P.tj=K.hop?P.tj+hold:0;const brake=K.down&&!(ramp&&P.td<.05),cj0=P.cjp;P.cjp=cj;
  // even a quick tap on the ramp or in the air is enough to start a flip
- if(K.down&&!P.kd)P.bd=P.air||ramp?.3:0;if(K.up&&!P.ku)P.bu=P.air||ramp?.3:0;P.kd=K.down;P.ku=K.up;if(P.air){P.bd=max(0,P.bd-dt);P.bu=max(0,P.bu-dt)}else if(!ramp)P.bd=P.bu=0;
+ P.ramp=ramp;if(SW.on)P.bd=P.bu=0;else{if(K.down&&!P.kd)P.bd=P.air||ramp?.3:0;if(K.up&&!P.ku)P.bu=P.air||ramp?.3:0;}P.kd=K.down;P.ku=K.up;if(P.air){P.bd=max(0,P.bd-dt);P.bu=max(0,P.bu-dt)}else if(!ramp)P.bd=P.bu=0;
  if(P.air){ // in the air: spin, grab, and ease back in line with the landing when the steering is let go
-  const clear=P.y-gh(P.x,P.z),r=P.turn*lerp(1.5,6.9,sm(.2,.9,clear))*dt;
+  const clear=P.y-gh(P.x,P.z),r=SW.on?0:P.turn*lerp(1.5,6.9,sm(.2,.9,clear))*dt;
+  if(P.gs){const left=abs(P.gs)-abs(P.spinA),st=min(left,(abs(P.gs)>7?9.6:7.1)*sm(-.12,.25,P.t)*dt);P.h-=Math.sign(P.gs)*st;P.spinA-=Math.sign(P.gs)*st;if(left-st<.003)P.gs=0}
+  if(P.gf&&abs(P.flip)>=abs(P.gf)-.9)P.gf=0;
   // flips need a fresh press after take-off, so tucking into a jump doesn't throw one by accident
-  if(!K.up)P.hu=0;if(!K.down)P.hd=0;if(!K.hop)P.hj=0;const fl=((K.up&&!P.hu)||P.bu>0?1:0)-((K.down&&!P.hd)||P.bd>0?1:0);P.fv+=((fl?fl*7.6*sm(.1,.6,clear):0)-P.fv)*(1-exp(-dt*(fl?9:14)));P.flip+=P.fv*dt;if(!fl&&P.flip){ // let go: finish the flip if there's time, otherwise straighten out
-   const fp=abs(P.flip)%(2*PI),left=2*PI-fp,tl=(P.vy+sqrt(P.vy*P.vy+2*G*max(0,clear)))/G,on=fp>.3&&left/7.4<tl-.08,e=on?Math.sign(P.flip)*left:round(P.flip/(2*PI))*2*PI-P.flip;P.flip=abs(e)<.004?P.flip+e:P.flip+clamp(e,-7.4*dt,7.4*dt)}P.h-=r;P.spinA-=r;
-  if(!inp&&P.t>.12){if(P.pa&&abs(P.spinA)<.5){P.h+=clamp(adiff(P.ph,P.h),-1,1)*min(1,dt*3.4)}else if(!P.pa&&sp>3&&abs(P.spinA)%(2*PI)>3.3&&(()=>{ // past halfway: carry it round to a full 360 if there's time
-   const left=2*PI-abs(P.spinA)%(2*PI),tl=(P.vy+sqrt(P.vy*P.vy+2*G*max(0,clear)))/G;if(left/6.6>tl-.12&&left>.35)return false;const d=Math.sign(P.spinA)*min(left,6.6*dt);P.h+=d;P.spinA+=d*(left>6.6*dt?1:.98);return true})()){}
+  if(!K.up)P.hu=0;if(!K.down)P.hd=0;if(!K.hop)P.hj=0;const fl=P.gf?Math.sign(P.gf):((K.up&&!P.hu)||P.bu>0?1:0)-((K.down&&!P.hd)||P.bd>0?1:0);P.fv+=((fl?fl*(abs(P.gf)>7?10:7.6)*sm(.1,.6,clear):0)-P.fv)*(1-exp(-dt*(fl?9:14)));P.flip+=P.fv*dt;if(!fl&&P.flip){ // let go: finish the flip if there's time, otherwise straighten out
+   const fp=abs(P.flip)%(2*PI),left=2*PI-fp,tl=timeUp(clear),on=fp>.3&&left/7.4<tl-.08,e=on?Math.sign(P.flip)*left:round(P.flip/(2*PI))*2*PI-P.flip;P.flip=abs(e)<.004?P.flip+e:P.flip+clamp(e,-7.4*dt,7.4*dt)}P.h-=r;P.spinA-=r;
+  if(!inp&&P.t>.12&&!P.gs){if(P.pa&&abs(P.spinA)<.5){P.h+=clamp(adiff(P.ph,P.h),-1,1)*min(1,dt*3.4)}else if(!P.pa&&sp>3&&abs(P.spinA)%(2*PI)>3.3&&(()=>{ // past halfway: carry it round to a full 360 if there's time
+   const left=2*PI-abs(P.spinA)%(2*PI),tl=timeUp(clear);if(left/6.6>tl-.12&&left>.35)return false;const d=Math.sign(P.spinA)*min(left,6.6*dt);P.h+=d;P.spinA+=d*(left>6.6*dt?1:.98);return true})()){}
   else if(!P.pa&&P.vy<0&&sp>3){const va=atan2(P.vx,P.vz);let e=adiff(va,P.h);if(abs(e)>PI/2)e-=Math.sign(e)*PI;P.h+=clamp(e,-5*dt,5*dt)}}
   P.grab=K.hop&&!P.hj&&clear>.35?1:0;if(P.grab)P.gt+=dt;
   P.vy-=G*dt;P.x+=P.vx*dt;P.z+=P.vz*dt;P.y+=P.vy*dt;P.t+=dt;collide();const g=gh(P.x,P.z);if(P.y<=g)land(g);return}
  const foff=mg?adiff(P.h,P.fy):9;if(mg&&!brake&&abs(foff)<2){ // moguls: tap for a quick short turn, let go and the skis come back to the fall line; hold to turn right across the hill
-  if(inp!==P.li){if(inp)shortTurn(inp);P.ht=0;P.li=inp}P.ht+=dt;const q=adiff(P.fy-inp*(.74+.85*sm(.5,1.2,P.ht)),P.h);P.h+=clamp(q*(inp?12:6),-7.5,7.5)*dt}
+  const ms=abs(inp)>.3?Math.sign(inp):0;if(ms!==P.li){if(ms)shortTurn(ms);P.ht=0;P.li=ms}P.ht+=dt;const q=adiff(P.fy-inp*(.74+.85*(SW.on?sm(.9,1.9,P.ht):sm(.5,1.2,P.ht))),P.h);P.h+=clamp(q*(inp?12:6),-7.5,7.5)*dt}
  else P.h-=P.turn*(pipe?2.3:lerp(2.5,1.45,sm(2,22,sp)))*(brake?1.15:1)*(rider=='board'?.94:1)*(race.run?1.25:1)*dt;
  // 3D motion in the plane of the snow, so steep pipe walls behave
  const hx=sin(P.h),hz=cos(P.h),hn=hx*n.x+hz*n.z,hl=sqrt(max(.02,1-hn*hn)),fx=(hx-n.x*hn)/hl,fy=-n.y*hn/hl,fz=(hz-n.z*hn)/hl;
@@ -142,7 +148,7 @@ function step(dt){if((rhy.t+=dt)>1.3&&rhy.n){if(rhy.n>=6)say(`${rhy.n} quick tur
  let f=vx*fx+vy*fy+vz*fz,sx=vx-f*fx,sy=vy-f*fy,sz=vz-f*fz,s=sqrt(sx*sx+sy*sy+sz*sz);
  const dst=min(s,min(s*(1-exp(-dt*(race.run?7.5:mg?10:5.2))),(race.run?22:mg?34:16)*dt)+2.6*dt),s2=s-dst,keep=(s*s-s2*s2)*.86;f=(f<0?-1:1)*sqrt(f*f+(f>=0?keep:0));if(s>1e-4){const q=s2/s;sx*=q;sy*=q;sz*=q}
  const slow=sp<4.2,tuck=K.up&&!slow&&!K.down?1:0,mu=curRun?.034:.052;let dec=mu*G*n.y+(tuck?.0021:.0043)*sp*sp*(pipe?.6:1)+abs(P.turn)*(.25+sp*.035)*(pipe?.4:1);
- if(brake)dec+=f>0?5.8:3;if(f<0&&!pipe)dec+=5;if(pipe)dec+=max(0,sp-10)*1.3;if(mg)dec+=(.044-.013*min(1,rhy.n/8))*sp*sp; // bumps bite, less so once you find the rhythm
+ if(brake)dec+=(f>0?5.8:3)*min(1,K.down);if(f<0&&!pipe)dec+=5;if(pipe)dec+=max(0,sp-10)*1.3;if(mg)dec+=(.044-.013*min(1,rhy.n/8))*sp*sp; // bumps bite, less so once you find the rhythm
  if(mg)dec-=abs(P.turn)*(.25+sp*.035)*.6;if(race.run)dec+=.019*sp*sp; // firm, rutted race snow keeps slalom speeds honest
   // every bump takes a bite out of your speed
  if(K.up&&!brake){if(slow&&!(pipe&&n.y<.9))f+=3.9*dt;else if(pipe&&f>0&&sp<12)f+=2.4*dt} // push off, or pump the pipe walls
@@ -152,7 +158,7 @@ function step(dt){if((rhy.t+=dt)>1.3&&rhy.n){if(rhy.n>=6)say(`${rhy.n} quick tur
  if(pipe&&!inp&&n.y<.94&&sp<4&&fy>-.2){const q=adiff(atan2(n.x*.6+PK.dx*.5,n.z*.6+PK.dz*.5),P.h);P.h+=clamp(q,-3.4*dt,3.4*dt)}
  const ox=n.x,oy=n.y,oz=n.z;P.vx=vx;P.vy=vy;P.vz=vz;P.x+=vx*dt;P.z+=vz*dt;collide();
  const g=gh(P.x,P.z);gn(P.x,P.z,n);const gv=-(n.x*P.vx+n.z*P.vz)/n.y,kink=(pk||cj&&cj0)&&sp>3&&vy-gv>.4;
- if(K.jump||kink||(!pk&&!cj&&P.sv-gv>(mg?4.6:1.35)&&sp>(mg?9.6:7))){const up=pk||cj?vy:max(gv,P.sv);P.air=true;P.t=0;P.y=g+.02;P.vy=K.jump?max(up,gv)+(rider=='board'?3.9:3.6):up;if(K.jump)thump(150,.18);K.jump=0;P.spinA=0;P.gt=0;P.pa=0;P.y0=P.y;P.flip=P.fv=0;P.hu=P.tu>.35?1:0;P.hd=P.td>.35?1:0;P.hj=P.tj>.35||K.jump?1:0; // a press just before the lip counts; a long tuck or brake doesn't
+ if(K.jump||kink||(!pk&&!cj&&P.sv-gv>(mg?4.6:1.35)&&sp>(mg?9.6:7))){const up=pk||cj?vy:max(gv,P.sv);P.air=true;P.t=0;P.y=g+.02;P.vy=K.jump?max(up,gv)+(rider=='board'?3.9:3.6):up;if(K.jump)thump(150,.18);K.jump=0;P.spinA=0;P.gt=0;P.pa=0;P.y0=P.y;P.flip=P.fv=P.gs=P.gf=0;P.hu=P.tu>.35?1:0;P.hd=P.td>.35?1:0;P.hj=P.tj>.35||K.jump?1:0; // a press just before the lip counts; a long tuck or brake doesn't
   P.own=cj;
   if(pipe&&abs(pu_-PIPE.u)>PIPE.w-1.5&&P.vy>1.2){ // off the lip: carry down the pipe and drop back onto the same wall
    const sd=Math.sign(pu_-PIPE.u),al=clamp(P.vx*PK.dx+P.vz*PK.dz,1.5,7.5);P.vy=min(P.vy,K.up?7.8:6.8);const tt=2*P.vy/G+.12,want=PIPE.u+sd*(PIPE.w-.85),cu=(want-PK.U(P.x,P.z))/tt;P.pa=sd;P.vx=PK.dx*al+PK.ux*cu;P.vz=PK.dz*al+PK.uz*cu;P.ph=atan2(PK.dx*.75-PK.ux*sd*.8,PK.dz*.75-PK.uz*sd*.8)}}
@@ -193,7 +199,7 @@ function findRun(){let b=null,m=1;for(const r of runs){const d=runD(r,P.x,P.z)/(
 const good={x:0,z:0,h:0};
 function checkState(){if(Number.isFinite(P.x+P.y+P.z+P.vx+P.vy+P.vz+P.h+P.turn)){good.x=P.x;good.z=P.z;good.h=P.h}else{console.warn('Ski Mt. Brighton: recovered from a bad position');place(good.x,good.z,good.h,2)}
  for(const k in ps)if(typeof ps[k]=='number'&&!Number.isFinite(ps[k]))ps[k]=0;if(!Number.isFinite(P.turn))P.turn=0;if(!Number.isFinite(cyaw+cp.x+cp.y+cp.z+ct.x+ct.y+ct.z+pc)){cyaw=P.h;pc=0;camSnap=true}if(!Number.isFinite(sn.x+sn.y+sn.z))sn.set(0,1,0)}
-function update(dt){checkState();const w=dt*ts;clock+=w;moveLifts(w);lifts(dt);raceT(dt);buildT(dt);
+function update(dt){checkState();swipeT(dt);const w=dt*ts;clock+=w;moveLifts(w);lifts(dt);raceT(dt);buildT(dt);
  if(P.st=='ski'||P.st=='crash'){acc=min(acc+dt,.1);while(acc>=1/120){step(1/120);raceStep(1/120);acc-=1/120;if(P.st!='ski'&&P.st!='crash')break}}
  moveNpc(w);flM.uniforms.t.value=clock%6000;sprayT(dt);
  const sp=hypot(P.vx,P.vz),ride=P.st=='ride',sk_=P.st=='ski';
@@ -251,10 +257,10 @@ document.querySelectorAll('[data-tod]').forEach(s=>{s.innerHTML=Object.keys(TOD)
 document.querySelectorAll('[data-rd]').forEach(s=>{s.innerHTML='<button data-v="ski">Skis</button><button data-v="board">Snowboard</button>';s.addEventListener('click',e=>{const v=e.target.dataset.v;if(v){setRider(v);if(paused){poseAny();light();gl.render(scene,cam)}}})});
 const JC=['#d9242b','#1f5fd0','#f5c518','#15803d','#f07f1a','#14213d','#e0559a'],setJ=c=>{jkM.color.set(c);store.set('jk',c);document.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c==c))};
 $('jk').innerHTML=JC.map((c,i)=>`<button class="sw" data-c="${c}" style="background:${c}" aria-label="${['Red','Blue','Yellow','Green','Orange','Navy','Pink'][i]} jacket"></button>`).join('');$('jk').addEventListener('click',e=>e.target.dataset.c&&setJ(e.target.dataset.c));
-const keys=[['← →','Turn'],['↑','Push off, then tuck for speed'],['↓','Slow down and stop'],['Space','Hop, or pop off a jump'],['In the air','← → helicopter, ↓ backflip, ↑ front flip, Space grab'],['J','Build a jump'],['H','Hike back up to your jump'],['R','Start the slalom race'],['B','Skis or snowboard'],['C','First-person view'],['M','Trail map and menu']].map(k=>`<b>${k[0]}</b><span>${k[1]}</span>`).join('');$('kb').innerHTML=$('kb2').innerHTML=keys;if(TOUCH){$('kb').hidden=true;$('kb2').classList.remove('kb');$('kb2').innerHTML=[['Arrows','Turn. In the air: helicopter'],['Go','Push off and tuck. In the air: front flip'],['Slow','Brake. In the air: backflip'],['Hop','Jump or pop off a lip. In the air: grab'],['Build a jump','Stop on open snow and the button appears'],['Drag','Look around']].map(k=>`<b>${k[0]}</b><span>${k[1]}</span>`).join('')}
+const keys=[['← →','Turn'],['↑','Push off, then tuck for speed'],['↓','Slow down and stop'],['Space','Hop, or pop off a jump'],['In the air','← → helicopter, ↓ backflip, ↑ front flip, Space grab'],['J','Build a jump'],['H','Hike back up to your jump'],['R','Start the slalom race'],['B','Skis or snowboard'],['C','First-person view'],['M','Trail map and menu']].map(k=>`<b>${k[0]}</b><span>${k[1]}</span>`).join('');$('kb').innerHTML=$('kb2').innerHTML=keys;if(TOUCH){$('kb').hidden=true;$('kb2').classList.remove('kb')}
 const setF=v=>{flakes.visible=v;store.set('fl',v?1:0);document.querySelectorAll('#fl button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v=='1')==v))};$('fl').innerHTML='<button data-v="1">Snowing</button><button data-v="0">Clear</button>';$('fl').addEventListener('click',e=>e.target.dataset.v&&setF(e.target.dataset.v=='1'));
 const setS=v=>{snd=v;store.set('snd',v?1:0);$('snd').textContent=v?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',v);if(mg)mg.gain.value=v?.8:0};
-function begin(){audio();playing=true;paused=false;cam.clearViewOffset();$('title').hidden=true;$('hud').hidden=false;go2(start);if(start!='slalom'&&start!='moguls')say(start=='park'?(TOUCH?'In the air, hold a button to flip or spin':'In the air: ← → helicopter, ↓ backflip, ↑ front flip'):TOUCH?'Arrows turn. Stop to build a jump':'Carve with ← →, tuck with ↑',3.4)}
+function begin(){audio();playing=true;paused=false;cam.clearViewOffset();$('title').hidden=true;$('hud').hidden=false;go2(start);swipeStart();if(SW.on&&start!='slalom'&&start!='moguls')say('Thumb down anywhere, then slide to turn',3.4);else if(start!='slalom'&&start!='moguls')say(start=='park'?(TOUCH?'In the air, hold a button to flip or spin':'In the air: ← → helicopter, ↓ backflip, ↑ front flip'):TOUCH?'Arrows turn. Stop to build a jump':'Carve with ← →, tuck with ↑',3.4)}
 function openMap(){if(!playing||paused)return;paused=true;Object.keys(K).forEach(k=>K[k]=0);big();$('map').hidden=false;$('hud').hidden=true;if(ac)ac.suspend();$('res').focus({preventScroll:true})}
 function resume(){$('map').hidden=true;$('hud').hidden=false;paused=false;if(ac)ac.resume();document.activeElement?.blur?.()}
 $('go').onclick=begin;$('again').onclick=()=>startRace();$('rsx').onclick=()=>{$('rslt').hidden=true};$('menu').onclick=$('mapb').onclick=openMap;$('res').onclick=resume;$('lodge').onclick=()=>{toLodge();resume()};$('snd').onclick=e=>{setS(!snd);e.currentTarget.blur()};
@@ -263,7 +269,7 @@ const KM={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'
 addEventListener('keydown',e=>{if(arc.on){arc.key(e,1);return}if(e.metaKey||e.ctrlKey||e.altKey)return;if(!playing){if(e.code=='Enter'&&document.activeElement===document.body)begin();return}if(B.on&&buildKey(e))return;if(e.code=='KeyM'||e.code=='Escape'){paused?resume():openMap();e.preventDefault();return}if(paused)return;const k=KM[e.code];if(buildKey(e))return;if(k){e.preventDefault();if(k=='jump'){K.hop=1;if(!e.repeat&&!P.air&&P.st=='ski')K.jump=1}else K[k]=1}if(e.repeat)return;if(e.code=='KeyC'){cmode^=1;camSnap=true}if(e.code=='KeyB')setRider(rider=='ski'?'board':'ski',1);if(e.code=='KeyR')startRace();if(e.code=='KeyN')setS(!snd)});
 addEventListener('keyup',e=>{if(arc.on){arc.key(e,0);return}const k=KM[e.code];if(k=='jump')K.hop=0;else if(k)K[k]=0});addEventListener('blur',()=>Object.keys(K).forEach(k=>K[k]=0));
 document.querySelectorAll('#touch button').forEach(b=>{const k=b.dataset.k,s=v=>e=>{e.preventDefault();b.classList.toggle('on',!!v);if(k=='jump'){K.hop=v;if(v&&!P.air&&P.st=='ski')K.jump=1}else K[k]=v;if(v)try{b.setPointerCapture(e.pointerId)}catch(x){}};b.addEventListener('pointerdown',s(1));for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,s(0));b.addEventListener('contextmenu',e=>e.preventDefault())});
-$('c').addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];try{$('c').setPointerCapture(e.pointerId)}catch(x){}});$('c').addEventListener('pointermove',e=>{if(!drag||!playing)return;oy-=(e.clientX-drag[0])*.006;op=clamp(op+(e.clientY-drag[1])*.004,-.3,1.1);drag=[e.clientX,e.clientY]});for(const n of['pointerup','pointercancel'])$('c').addEventListener(n,()=>drag=null);
+$('c').addEventListener('pointerdown',e=>{if(SW.on&&e.pointerType!='mouse')return;drag=[e.clientX,e.clientY];try{$('c').setPointerCapture(e.pointerId)}catch(x){}});$('c').addEventListener('pointermove',e=>{if(!drag||!playing)return;oy-=(e.clientX-drag[0])*.006;op=clamp(op+(e.clientY-drag[1])*.004,-.3,1.1);drag=[e.clientX,e.clientY]});for(const n of['pointerup','pointercancel'])$('c').addEventListener(n,()=>drag=null);
 document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('visibilitychange',()=>{if(ac&&!paused)document.hidden?ac.suspend():ac.resume()});
 
 /* ---------- boot ---------- */
