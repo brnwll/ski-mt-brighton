@@ -1,8 +1,9 @@
 /* ---------- signs ---------- */
-const DI={ci:'<circle cx="10" cy="10" r="9"/>',sq:'<path d="M1.5 1.5h17v17h-17z"/>',di:'<path d="M10 0l9 10-9 10L1 10z"/>',dd:'<path d="M10 0l9 10-9 10L1 10zM30 0l9 10-9 10-9-10z"/>',pk:'<path d="M9 3h22a7 7 0 0 1 0 14H9a7 7 0 0 1 0-14z"/>'},DC={ci:'#12a150',sq:'#1769d1',di:'#14161a',dd:'#14161a',pk:'#ff8a1f'};
-const icon=d=>`<svg viewBox="0 0 ${d=='dd'||d=='pk'?40:20} 20" fill="${DC[d]}" stroke="#fff" stroke-width="1.6" aria-hidden="true">${DI[d]}</svg>`;
+const DI={ci:'<circle cx="10" cy="10" r="9"/>',sq:'<path d="M1.5 1.5h17v17h-17z"/>',di:'<path d="M10 0l9 10-9 10L1 10z"/>',dd:'<path d="M10 0l9 10-9 10L1 10zM30 0l9 10-9 10-9-10z"/>',sl:'<path d="M6 1h11l-3 4 3 4H8.500v10H6zM24 1h11l-3 4 3 4h-8.500v10H24z"/>',pk:'<path d="M9 3h22a7 7 0 0 1 0 14H9a7 7 0 0 1 0-14z"/>'},DC={ci:'#12a150',sq:'#1769d1',di:'#14161a',dd:'#14161a',pk:'#ff8a1f',sl:'#d9242b'};
+const wideI=d=>d=='dd'||d=='pk'||d=='sl';
+const icon=d=>`<svg viewBox="0 0 ${wideI(d)?40:20} 20" fill="${DC[d]}" stroke="#fff" stroke-width="1.6" aria-hidden="true">${DI[d]}</svg>`;
 const signTex=(txt,c,t,d)=>tex(cvs(512,160,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle=c;g.fillRect(9,9,w-18,h-18);g.fillStyle=t;let f=92;g.font=`900 ${f}px Overpass,Arial`;const room=d?350:450;while(g.measureText(txt).width>room)g.font=`900 ${f-=4}px Overpass,Arial`;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,d?300:256,h/2+7);
- if(d){g.save();g.translate(d=='dd'||d=='pk'?22:38,h/2-34);g.scale(3.4,3.4);g.fillStyle=DC[d];g.strokeStyle='#fff';g.lineWidth=1.8;const p=new Path2D(d=='ci'?'M10 1a9 9 0 1 0 .01 0z':DI[d].match(/d="([^"]+)/)[1]);if(d=='dd'||d=='pk')g.scale(.66,.66);g.fill(p);g.stroke(p);g.restore()}}));
+ if(d){g.save();g.translate(wideI(d)?22:38,h/2-34);g.scale(3.4,3.4);g.fillStyle=DC[d];g.strokeStyle='#fff';g.lineWidth=1.8;const p=new Path2D(d=='ci'?'M10 1a9 9 0 1 0 .01 0z':DI[d].match(/d="([^"]+)/)[1]);if(wideI(d))g.scale(.66,.66);g.fill(p);g.stroke(p);g.restore()}}));
 const postG=cyl(.06,.06,2.6,6);
 function sign(x,z,face,txt,c,t,d,w=2.6,y=1.9){const m=new THREE.MeshLambertMaterial({map:signTex(txt,c,t,d),emissive:0xffffff,emissiveIntensity:.12});m.emissiveMap=m.map;const b=new THREE.Mesh(new THREE.PlaneGeometry(w,w*160/512),m),g=gh(x,z);const back=new THREE.Mesh(b.geometry,m);
  const G=new THREE.Group();b.position.z=.07;b.userData.sg=()=>signTex(txt,c,t,d);back.rotation.y=PI;back.position.z=-.07;G.add(b,back);G.position.set(x,g+y+w*.16,z);G.rotation.y=face;b.castShadow=true;scene.add(G);for(const s of[-1,1]){const p=new THREE.Mesh(postG,VCwood);p.position.set(s*w*.36,-y*.5-w*.1,-.02);p.scale.y=(y+w*.2)/2.6*1.1;G.add(p)}return G}
@@ -59,6 +60,28 @@ const seated=merge([[box(.36,.5,.26),0xffffff,T(0,.95,-.02)],[new THREE.SphereGe
 const standing=merge([[box(.38,.52,.27),0xffffff,T(0,1.08,.12,0,.35)],[new THREE.SphereGeometry(.15,10,8),0x22262e,T(0,1.48,.26)],[box(.2,.08,.06),0xf0a030,T(0,1.47,.4)],...[-1,1].flatMap(s=>[[box(.16,.44,.18),0x252b38,T(s*.13,.7,.1,0,-.5)],[box(.14,.42,.15),0x252b38,T(s*.13,.34,.08,0,.35)],[box(.14,.18,.3),0x15171b,T(s*.13,.12,.03)],[box(.09,.03,1.65),0xd8dde3,T(s*.13,.02,.05)],[box(.1,.1,.46),0xffffff,T(s*.28,1.06,.36,s*-.2,.35)],[cyl(.012,.012,1.15,4),0x9aa3ad,T(s*.34,.66,.35,0,-.6)]])]);
 const JK=[0xd9242b,0x1f5fd0,0xf5c518,0x15803d,0xf07f1a,0x7b4bb5,0xeeeeee,0x16a3a3,0xe0559a];
 
+/* ---------- slalom course ---------- */
+const boarder=merge([[box(.26,.03,1.52),0xd8dde3,T(0,.03,0)],[box(.27,.5,.38),0xffffff,T(.06,1.0,0,0,0,.35)],[new THREE.SphereGeometry(.15,10,8),0x22262e,T(-.06,1.4,.04)],[box(.2,.08,.06),0xf0a030,T(-.06,1.4,.18)],...[-1,1].flatMap(s=>[[box(.17,.42,.16),0x252b38,T(.06,.66,s*.17,0,s*-.35,-.4)],[box(.15,.4,.15),0x252b38,T(.03,.33,s*.26,0,0,.3)],[box(.28,.17,.13),0x15171b,T(0,.12,s*.27)],[box(.1,.1,.46),0xffffff,T(0,1.05,s*.42,0,s*.5)]])]);
+const gateM=new THREE.InstancedMesh(merge([[cyl(.034,.034,1.85,7),0xffffff,T(0,.92,0)],[cyl(.045,.045,.12,7),0xffffff,T(0,1.8,0)]]),VC,RC.gates.length*2),gpoles=[],bands=[];
+{RC.gates.forEach((g,k)=>{const C=k%2?0x1f5fd0:0xd9242b;for(const u of[g.a,g.b]){const[x,z]=RC.at(g.s,u),i=gpoles.length;gpoles.push({x,z,y:gh(x,z),t:0,v:0,a:0});gateM.setColorAt(i,col.set(C))}
+  const p=[],[lo,hi]=[min(g.a,g.b),max(g.a,g.b)];for(let i=0;i<8;i++){const q=(i_,w)=>{const[x,z]=RC.at(g.s+w,lerp(lo,hi,i_/8));return[x,gh(x,z)+.05,z]},A=q(i,-.3),B=q(i+1,-.3),c=q(i,.3),d=q(i+1,.3);p.push(...A,...B,...c,...B,...d,...c)}
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(p,3));const m=new THREE.Mesh(G,new THREE.MeshBasicMaterial({color:C,transparent:true,opacity:.25,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4}));scene.add(m);bands.push(m)});
+ gateM.castShadow=true;gateM.frustumCulled=false;scene.add(gateM);
+ // start and finish banners, dyed lines, timing hut, team and coaches
+ const P=[],ban=(s,txt,c,w)=>{const[x,z]=RC.at(s,0),a=atan2(-RC.dx,-RC.dz),g=gh(x,z),t=tex(cvs(1024,96,q=>{q.fillStyle=c;q.fillRect(0,0,1024,96);q.fillStyle='#fff';q.font='900 66px Overpass,Arial';q.textBaseline='middle';q.textAlign='center';for(const e of[.2,.5,.8])q.fillText(txt,1024*e,53)})),m=new THREE.Mesh(new THREE.PlaneGeometry(w,w*96/1024),new THREE.MeshLambertMaterial({map:t,emissiveMap:t,emissive:0xffffff,emissiveIntensity:.15}));m.position.set(x,g+3.9,z);m.rotation.y=a;const b=new THREE.Mesh(m.geometry,m.material);b.position.copy(m.position);b.rotation.y=a+PI;m.position.x-=RC.dx*.05;m.position.z-=RC.dz*.05;b.position.x+=RC.dx*.05;b.position.z+=RC.dz*.05;scene.add(m,b);
+  for(const e of[-1,1]){const[X,Z]=RC.at(s,e*w/2);const y=gh(X,Z);P.push([cyl(.09,.11,g+4.6-y+.5,7),0x3a4049,T(X,(g+4.6+y-.5)/2,Z)]);addC(X,Z,.2)}};
+ ban(RC.line-1,'Start','#d9242b',6);ban(RC.fin,'Finish','#14213d',13);
+ const line=(s,w,c)=>{for(let i=0;i<12;i++){const v=[[-.12,i],[.12,i],[-.12,i+1],[.12,i+1]].map(([o,k])=>{const[x,z]=RC.at(s+o,lerp(-w,w,k/12));return[x,gh(x,z)+.04,z]}),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([...v[0],...v[2],...v[1],...v[1],...v[2],...v[3]],3));g.computeVertexNormals();P.push([g,c])}};line(RC.fin,6.5,0xd9242b);line(RC.line,3,0xd9242b);
+ {const[x,z]=RC.at(RC.fin+2,-10),y=gh(x,z),m=T(x,y,z,RC.yaw);for(const q of[[box(2.6,3,2.4),0x7a5638,T(0,1.1,0)],[box(3.1,.2,3),0xf4f8fd,T(0,2.7,0)],[box(.1,.9,1.6),0x2c3a50,T(1.31,1.7,0)]])P.push([q[0],q[1],m.clone().multiply(q[2])]);addC(x,z,1.6)}
+ const me=mesh(merge(P));me.material=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2});
+ const who=[[2,-5.5,1.5],[.4,-6.8,1.2],[-1,-5.6,1.6],[-2.2,-7.2,1.4],[46,-11,1.5],[88,10.5,-1.5],[127,9,-1.9],[128.5,10.6,-2.1],[126.6,12,-1.8],[130,-8.6,1.9]],I=new THREE.InstancedMesh(standing,VC,who.length);
+ who.forEach((w,i)=>{const[x,z]=RC.at(w[0],w[1]);I.setMatrixAt(i,T(x,gh(x,z),z,RC.yaw+w[2]));I.setColorAt(i,col.set(i<4||(i>5&&i<9)?0xf07f1a:0x1f2736));addC(x,z,.3)});I.castShadow=true;I.frustumCulled=false;scene.add(I);
+ {const[x,z]=MG.at(17,12);sign(x,z,atan2(-MG.dx,-MG.dz),'Moguls',byId.yellow.c,byId.yellow.t,'di',3,1.7);addC(x,z,.6)}}
+const mark3=new THREE.Mesh(new THREE.ConeGeometry(.42,.8,4).rotateX(PI),new THREE.MeshBasicMaterial({color:0xd9242b}));mark3.visible=false;scene.add(mark3); // floats over the next gate
+const gO=new THREE.Object3D();
+function movePoles(dt,all){let ch=all;gpoles.forEach((p,i)=>{if(!all&&!p.t&&!p.v)return;p.v+=(-p.t*70-p.v*5.5)*dt;p.t=clamp(p.t+p.v*dt,-1.45,1.45);if(abs(p.t)<.004&&abs(p.v)<.05)p.t=p.v=0;gO.position.set(p.x,p.y-.02,p.z);gO.rotation.set(p.t,p.a,0,'YXZ');gO.updateMatrix();gateM.setMatrixAt(i,gO.matrix);ch=true});if(ch)gateM.instanceMatrix.needsUpdate=true}
+movePoles(0,true);
+
 /* ---------- lifts ---------- */
 const O_=new THREE.Object3D();
 for(const l of LIFTS){const v=D.lifts[l.id];l.b=[wx(v[0]),wz(v[1])];l.t2=[wx(v[2]),wz(v[3])];const dx=l.t2[0]-l.b[0],dz=l.t2[1]-l.b[1];l.L=hypot(dx,dz);l.dx=dx/l.L;l.dz=dz/l.L;l.rx=-l.dz;l.rz=l.dx;l.yaw=atan2(l.dx,l.dz);l.off=0;
@@ -101,6 +124,6 @@ function moveLifts(wdt){for(const l of LIFTS){l.off+=l.speed*wdt;if(!l.kind)cont
 
 /* other skiers */
 const npcN=22,npc=new THREE.InstancedMesh(standing,VC,npcN),NP=[];npc.castShadow=true;npc.frustumCulled=false;scene.add(npc);seed=5;
-{const main=runs.filter(r=>r.name!='Rapid Tow'&&r.name!='Terrain Park');for(let i=0;i<npcN;i++){const r=main[i%main.length];NP.push({r,s:rnd()*r.L,v:r.name=='Bunny Hill'?2.2:5+rnd()*5,w:.5+rnd()*.35,f:9+rnd()*7,o:(rnd()-.5)*.3});npc.setColorAt(i,col.set(JK[(rnd()*9)|0]))}}
+{const main=runs.filter(r=>r.name!='Rapid Tow'&&r.name!='Terrain Park'&&r.name!='Slalom');for(let i=0;i<npcN;i++){const r=main[i%main.length];NP.push({r,s:rnd()*r.L,v:r.name=='Bunny Hill'?2.2:5+rnd()*5,w:.5+rnd()*.35,f:9+rnd()*7,o:(rnd()-.5)*.3});npc.setColorAt(i,col.set(JK[(rnd()*9)|0]))}}
 const qa=new THREE.Quaternion(),qb=new THREE.Quaternion(),UP=V(0,1,0),nv=V(0,0,0);
 function moveNpc(wdt){NP.forEach((n,i)=>{n.s+=n.v*wdt;if(n.s>n.r.L)n.s%=n.r.L;const o=runPt(n.r,n.s,tmpO),a=n.s/n.f,l=(sin(a)*n.w*.5+n.o)*(n.r.w-8)*.8,sl=cos(a)*n.w*.4*(n.r.w-8)/n.f;const x=o.x-o.dz*l,z=o.z+o.dx*l;gn(x,z,nv);O_.position.set(x,gh(x,z),z);qa.setFromUnitVectors(UP,nv);qb.setFromAxisAngle(UP,atan2(o.dx-o.dz*sl,o.dz+o.dx*sl));O_.quaternion.copy(qa).multiply(qb);qb.setFromAxisAngle(V(0,0,1),sin(a)*.35);O_.quaternion.multiply(qb);O_.scale.setScalar(sm(0,6,n.s)*sm(0,6,n.r.L-n.s));n.x=x;n.z=z;O_.updateMatrix();npc.setMatrixAt(i,O_.matrix)});npc.instanceMatrix.needsUpdate=true}

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Ski Mt. Brighton</title>
-<meta name="claude:search" content="A 3D skiing game set on Mt. Brighton in Brighton, Michigan, built from real elevation data. Pick a run by its old name (Red, Black, Blue, Green, Yellow, Orange, Silver, Intermediate, Bunny Hill), carve down with keyboard or touch, hit three jumps and a half pipe in the terrain park on skis or a snowboard, and ride colour-coded chairlifts and rope tows back up with time sped up. Day, golden hour and night skiing, trail map, third-person ski simulator.">
+<meta name="claude:search" content="A 3D skiing game set on Mt. Brighton in Brighton, Michigan, built from real elevation data. Pick a run by its old name (Red, Black, Blue, Green, Yellow, Orange, Silver, Intermediate, Bunny Hill), carve down with keyboard or touch, hit three jumps and a half pipe in the terrain park on skis or a snowboard, bash the moguls beside Yellow, race a timed slalom against your own ghost, and ride colour-coded chairlifts and rope tows back up with time sped up. Day, golden hour and night skiing, trail map, third-person ski simulator.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;900&display=swap">
 <style>
@@ -29,10 +29,9 @@ h1{font-weight:900;font-size:clamp(40px,11vw,56px);line-height:.95;margin:0;lett
 h2{font-size:17px;font-weight:700;margin:0 0 8px}
 p{margin:0}
 .stripe{display:flex;height:10px}.stripe i{flex:1}
-.runs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.run{min-height:52px;padding:8px 6px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:5px;background:var(--c);color:var(--t);font-size:15px;box-shadow:inset 0 0 0 2px #ffffff55,inset 0 0 0 1px #0003}
+.runs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.run{grid-column:span 2;min-height:52px;padding:8px 6px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:5px;background:var(--c);color:var(--t);font-size:15px;box-shadow:inset 0 0 0 2px #ffffff55,inset 0 0 0 1px #0003}
 .run[aria-pressed=true]{outline:4px solid var(--ink);outline-offset:2px}
-.run[data-l=park]{grid-column:1/-1;flex-direction:row;gap:10px;min-height:44px}
 .run svg{height:13px;width:auto;display:block}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .seg{display:flex;border:2px solid var(--ink);border-radius:6px;overflow:hidden}
@@ -55,7 +54,7 @@ p{margin:0}
   <div><h2>Time of day</h2><div class="seg" data-tod></div></div>
   <div><h2>Jacket</h2><div class="row" id="jk"></div></div>
   <div class="keys kb" id="kb"></div>
-  <p class="small">Fan-made, not affiliated with the resort. Terrain: USGS 3DEP via AWS Terrain Tiles, height scaled to the published 230 ft. Lift lines: © OpenStreetMap contributors. Blue, Green, Orange and the bunny tow are placed from an old trail map, and the terrain park from memory.</p>
+  <p class="small">Fan-made, not affiliated with the resort. Terrain: USGS 3DEP via AWS Terrain Tiles, height scaled to the published 230 ft. Lift lines: © OpenStreetMap contributors. Blue, Green, Orange and the bunny tow are placed from an old trail map, and the terrain park, moguls and slalom hill from memory.</p>
 </section>
 
 <style>
@@ -70,13 +69,18 @@ p{margin:0}
 #spd{position:absolute;right:calc(20px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));text-align:right;text-shadow:0 1px 8px #0a152b99;font-weight:700}
 #spd b{font-size:68px;font-weight:900;line-height:.8;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 #msg{position:absolute;left:50%;top:20%;transform:translateX(-50%);background:#14213de8;color:#fff;font-weight:700;font-size:19px;padding:11px 20px 7px;border-radius:6px;text-align:center;max-width:min(88vw,480px);transition:opacity .25s;opacity:0}
+#clock{position:absolute;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translateX(-50%);background:#14213de8;border-radius:6px;padding:10px 20px 6px;text-align:center;font-weight:700;font-size:15px;min-width:132px}
+#clock b{display:block;font-size:38px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+#rslt{position:absolute;left:50%;top:15%;transform:translateX(-50%);background:var(--snow);color:var(--ink);border-radius:8px;padding:20px 24px 18px;width:min(380px,90vw);text-align:center;box-shadow:0 8px 40px #0a152b77}
+#rslt b{display:block;font-size:54px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}#rslt .row{justify-content:center;margin-top:14px}
+.tc #clock{left:calc(16px + env(safe-area-inset-left));top:calc(124px + env(safe-area-inset-top));transform:none;min-width:112px;padding:8px 14px 4px}.tc #clock b{font-size:30px}.tc #rslt{top:calc(190px + env(safe-area-inset-top))}
 #ride{position:absolute;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(360px,62vw);text-align:center;font-weight:700;font-size:18px;text-shadow:0 1px 8px #0a152baa}
 #ride div{height:12px;background:#14213d99;border-radius:6px;margin-top:6px;overflow:hidden}
 #ride i{display:block;height:100%;width:0;background:var(--c,#fff)}
 #fl button{flex:none}
 #jk{gap:8px;flex-wrap:nowrap}
 .tc #msg{top:calc(212px + env(safe-area-inset-top));width:max-content}
-@media(max-height:500px){.tc #msg{top:calc(12px + env(safe-area-inset-top));font-size:16px}.tc #ride{bottom:calc(16px + env(safe-area-inset-bottom));width:34vw}}
+@media(max-height:500px){.tc #clock{left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%)}.tc #rslt{top:calc(12px + env(safe-area-inset-top));padding:12px 20px}.tc #rslt b{font-size:36px}.tc #msg{top:calc(12px + env(safe-area-inset-top));font-size:16px}.tc #ride{bottom:calc(16px + env(safe-area-inset-bottom));width:34vw}}
 #touch{position:absolute;inset:auto 0 0 0;padding:0 calc(14px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));display:none;justify-content:space-between;align-items:flex-end}
 .tc #touch{display:flex}.tc #spd{bottom:auto;right:auto;left:calc(18px + env(safe-area-inset-left));top:calc(66px + env(safe-area-inset-top));text-align:left}.tc #spd b{font-size:46px}.tc #mini{width:112px;height:112px}
 .tc #ride{bottom:calc(190px + env(safe-area-inset-bottom))}
@@ -90,6 +94,8 @@ p{margin:0}
   <div id="tr"><button class="mapb" id="mapb" aria-label="Open trail map"><canvas id="mini" width="336" height="336"></canvas></button>
    <div class="row" style="justify-content:flex-end"><button class="ib" id="snd" aria-pressed="true">Sound on</button><button class="ib" id="menu">Menu</button></div></div>
   <div id="msg" role="status"></div>
+  <div id="clock" hidden><b id="clt">0.00</b><span id="clg"></span></div>
+  <div id="rslt" role="status" hidden><h2>Slalom</h2><b id="rst"></b><p id="rsn"></p><div class="row"><button class="go" id="again" style="font-size:17px;min-height:46px;padding:4px 18px 0">Race again</button><button class="ib" id="rsx" style="height:46px">Keep riding</button></div></div>
   <div id="ride" hidden><span id="rt"></span><div><i id="rb"></i></div></div>
   <div id="spd"><b id="mph">0</b> mph</div>
   <div id="touch"><div><button data-k="left" aria-label="Turn left"><svg viewBox="0 0 24 24"><path d="M16 3 6 12l10 9z" fill="currentColor"/></svg></button><button data-k="right" aria-label="Turn right"><svg viewBox="0 0 24 24"><path d="m8 3 10 9-10 9z" fill="currentColor"/></svg></button></div>
@@ -100,7 +106,6 @@ p{margin:0}
 #map{inset:0;margin:auto;width:min(1020px,94vw);height:fit-content;max-height:94vh;border-radius:8px;box-shadow:0 10px 60px #0a152b88;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;padding:22px}
 #big{width:100%;aspect-ratio:1;border-radius:6px;display:block;cursor:pointer;touch-action:manipulation}
 #map .col{display:flex;flex-direction:column;gap:15px}
-#map .runs{grid-template-columns:repeat(3,minmax(0,1fr))}
 #st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#st b{display:block;font-size:24px;font-weight:900;line-height:1.1}
 @media(max-width:760px){#map{grid-template-columns:minmax(0,1fr);width:100%;max-height:100%;border-radius:0;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}#big{max-width:56vh;margin:auto}}
 </style>

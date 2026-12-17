@@ -17,11 +17,16 @@ Open `index.html` in a browser. It needs an internet connection the first time, 
 | Left / Right in the air | Spin |
 | Down in the air | Grab |
 | B | Skis or snowboard |
+| R | Start the slalom race |
 | C | First-person view |
 | M or Esc | Trail map and menu |
 | N | Sound on or off |
 
 Phones and tablets get on-screen buttons. Ski into the coloured ring at the bottom of a lift to ride it. Time speeds up until you reach the top.
+
+### Slalom
+
+Eleven gates, rounding the inside pole of each. A missed gate adds 2 seconds (`PEN` in `src/3-game.js`). Your best time is kept in your browser, separately for skis and snowboard, and you race its ghost.
 
 ## Change it
 
@@ -49,6 +54,7 @@ Positions in `terrain.json` and in the `RUNS` list are on the elevation grid, wh
 - **Red, Black, Silver, Yellow, the Intermediate tows and the Rapid Tow** follow lift lines mapped in OpenStreetMap.
 - **Blue, Green, Orange and the Bunny Hill tow** are estimated from an old trail map.
 - **The terrain park** (three jumps and a half pipe beside the Black chair) is placed from memory. Its shape is drawn in code, in the terrain park section of `src/1-world.js`.
+- **The moguls and the slalom hill** are also placed from memory. Facing down from the Yellow chair, left to right from the trees: slalom, moguls, lights, groomed Yellow run, chair. Their shapes and the gate layout are next to the terrain park code.
 - **Run shapes and difficulty ratings** are approximations.
 
 ## Credits
