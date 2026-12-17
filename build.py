@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Join src/ and data/ into one self-contained index.html."""
+"""Join src/ and data/ into one self-contained index.html, and write sw.js for offline play."""
+import hashlib, re
 from pathlib import Path
 
 root = Path(__file__).parent
@@ -10,3 +11,8 @@ js = "".join(read(f"src/{f}") for f in ("1-world.js", "2-lifts-and-buildings.js"
 html = read("src/page.html").replace("__DATA__", read("data/terrain.json")).replace("__JS__", js)
 (root / "index.html").write_text(html, encoding="utf-8")
 print(f"index.html: {len(html) // 1024} KB")
+
+sw = read("src/sw.js")
+sw = sw.replace("__ENGINE__", re.search(r'src="(https://cdn[^"]+)"', html)[1]).replace("__FONTS__", re.search(r'href="(https://fonts[^"]+)"', html)[1])
+sw = sw.replace("__VERSION__", hashlib.sha256((html + sw).encode()).hexdigest()[:10])
+(root / "sw.js").write_text(sw, encoding="utf-8")

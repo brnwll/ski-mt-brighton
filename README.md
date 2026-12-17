@@ -48,6 +48,10 @@ Ski in through the doors of the A-frame at the lodge to play *Black Diamond Braw
 
 </details>
 
+### On a phone's home screen
+
+Open the game from its own web address (GitHub Pages works well: Settings, Pages, branch `main`). On iPhone, use Safari's Share menu, then Add to Home Screen. On Android, use Chrome's menu, then Install app or Add to Home screen. After the first visit it plays with no signal.
+
 ## Change it
 
 Edit the files in `src/`, then rebuild (Python 3, no packages needed):
@@ -56,7 +60,7 @@ Edit the files in `src/`, then rebuild (Python 3, no packages needed):
 python3 build.py
 ```
 
-Don't edit `index.html` by hand: the build overwrites it.
+Don't edit `index.html` or the top-level `sw.js` by hand: the build overwrites them.
 
 | File | What's in it |
 | --- | --- |
@@ -67,6 +71,8 @@ Don't edit `index.html` by hand: the build overwrites it.
 | `src/4-jumps.js` | Building jumps, friends and the ski patrol |
 | `src/5-swipe.js` | One-thumb phone controls |
 | `src/6-arcade.js` | The easter egg |
+| `src/sw.js` | Offline play; the build turns it into `sw.js` |
+| `manifest.webmanifest`, `icons/` | Home screen name and icon |
 | `data/terrain.json` | Elevation grid, tree positions, lift end points, ski area boundary |
 
 Positions in `terrain.json` and in the `RUNS` list are on the elevation grid, where one unit is 3.52 m, x runs east and y runs south.

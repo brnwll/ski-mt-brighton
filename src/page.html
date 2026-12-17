@@ -3,7 +3,15 @@
 <title>Ski Mt. Brighton</title>
 <meta name="claude:search" content="A 3D skiing game set on Mt. Brighton in Brighton, Michigan, built from real elevation data. Pick a run by its old name (Red, Black, Blue, Green, Yellow, Orange, Silver, Intermediate, Bunny Hill), carve down with keyboard or touch, build your own jumps, throw helicopters and flips, hit three jumps and a half pipe in the terrain park on skis or a snowboard, bash the moguls beside Yellow, race a timed slalom against your own ghost, and ride colour-coded chairlifts and rope tows back up with time sped up. Day, golden hour and night skiing, trail map, third-person ski simulator.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;900&family=Press+Start+2P&display=swap">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#1b2a66">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mt. Brighton">
+<link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;900&family=Press+Start+2P&display=swap">
 <style>
 :root{--ink:#14213d;--snow:#f7fafd;--go:#e4572e;--line:#c9d5e3;--f:Overpass,"Highway Gothic","Trebuchet MS",sans-serif}
 *{box-sizing:border-box;min-width:0}
@@ -169,9 +177,13 @@ p{margin:0}
   <div class="b"><button data-a="P" style="background:#d3262c">Punch</button><button data-a="K" style="background:#1f5fd0">Kick</button><button data-a="B" style="background:#15803d">Block</button><button data-a="S" style="background:#c98a12">Special</button></div></div>
 </section>
 <div id="fade"></div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
+<script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
 <script>const D=__DATA__;</script>
 <script>
 __JS__
+</script>
+<script>
+// offline play, only where the game has its own web address
+if('serviceWorker'in navigator&&/\.github\.io$|^localhost$/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body></html>
