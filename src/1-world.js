@@ -26,13 +26,15 @@ const grade=[0,1].map(k=>{const a=[],us=k?[34,38,42,46,50]:[9,12,15,18,21],m=s=>
 const frame2=(ax,ay,bx,by,o)=>{const tx=wx(ax),tz=wz(ay),L=hypot(wx(bx)-tx,wz(by)-tz),dx=(wx(bx)-tx)/L,dz=(wz(by)-tz)/L;return Object.assign({tx,tz,dx,dz,ux:-dz,uz:dx,L,yaw:atan2(dx,dz),at:(s,u)=>[tx+dx*s-dz*u,tz+dz*s+dx*u],S:(x,z)=>(x-tx)*dx+(z-tz)*dz,U:(x,z)=>-(x-tx)*dz+(z-tz)*dx},o)};
 // Across the hill from the Yellow chair, facing down: groomed Yellow run, lights, moguls, slalom, trees.
 const yl=D.lifts.yellow,YF=frame2(yl[2],yl[3],yl[0],yl[1],{}); // measured from the Yellow chair; u is negative to the skier's left
-const MG=frame2(419.5,146,429,108,{s0:18,s1:130,u0:-23,u1:30,H:.95});
+const MG=frame2(419.5,146,429,108,{s0:18,s1:130,u0:-23,u1:30,H:.85});
 const RC=frame2(416,147,417.5,108,{line:6,fin:124,gates:Array.from({length:11},(_,i)=>{const e=i%2?1:-1;return{s:17+i*10,e,a:e*1.75,b:e*6.1}})}); // a = turning pole, b = outside pole
 // the mogul field fills the wedge between the Yellow lights and the race course
 const mogMask=(x,z,s=MG.S(x,z),u=MG.U(x,z))=>s<22||s>126||u<-20||u>27?0:sm(22,30,s)*(1-sm(117,126,s))*sm(-20,-17,u)*(1-sm(24,27,u))*sm(33,36,-YF.U(x,z))*sm(13,16,RC.U(x,z));
-const inMog=(x,z)=>mogMask(x,z)>.02;
+const inMog=(x,z)=>{const s=MG.S(x,z);if(s<5||s>127)return false;const u=MG.U(x,z);return u>-20&&u<27&&YF.U(x,z)<(s<30?-26:-33)&&RC.U(x,z)>(s<30?9:13)};
 const mogul=(x,z)=>{const s=MG.S(x,z),u=MG.U(x,z),m=mogMask(x,z,s,u);if(!m)return 0;
- const a=s+.55*sin(u*.43+s*.07),b=u+.5*sin(s*.31)+.35*sin(u*.9+2),p=(cos(a*PI/4)*cos(b*PI/3.1)+1)/2;return m*((1+.18*sin(s*.23+u*.6))*Math.pow(p,1.35)-.3)};
+ const a=s+.55*sin(u*.43+s*.07),b=u+.5*sin(s*.31)+.35*sin(u*.9+2),p=(cos(a*PI/4)*cos(b*PI/3.1)+1)/2;
+ return m*((1+.16*sin(s*.23+u*.6))*(.78*Math.pow(p,1.35)+.15*(cos(a*PI/2)+1))-.42)}; // a bump to one side or the other every 4 m, and a roll across each row
+const fallYaw=(x,z)=>atan2(baseH(x-5,z)-baseH(x+5,z),baseH(x,z-5)-baseH(x,z+5)); // straight down the hill, ignoring bumps
 const inPark=(x,z)=>{const s=PK.S(x,z),u=PK.U(x,z);return s>PK.s0&&s<PK.s1&&u>PK.u0&&u<PK.u1};
 const pipeIn=(s,u)=>s>114&&s<262&&abs(u-PIPE.u)<PIPE.w+.4;
 const pipeY=a=>{const{w,f,D:H,up}=PIPE;if(a<f)return up-H;if(a<w){const x=(a-f)/(w-f)*.955;return up-H+H*(1-sqrt(1-x*x))/.7034}return up*(1-sm(w+2.5,w+8.5,a))};

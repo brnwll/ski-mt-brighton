@@ -22,7 +22,11 @@ Open `index.html` in a browser. It needs an internet connection the first time, 
 | M or Esc | Trail map and menu |
 | N | Sound on or off |
 
-Phones and tablets get on-screen buttons. Ski into the coloured ring at the bottom of a lift to ride it. Time speeds up until you reach the top.
+Phones and tablets get on-screen buttons. Ski into the coloured ring at the bottom of a lift to ride it. Time speeds up until you reach the top. You slide off facing uphill, so turn around to head down the run.
+
+### Moguls
+
+Tap left, right, left, right, about one turn per bump. Skis snap into each turn and swing back to the fall line when you let go; hold an arrow to turn right across the hill. Linked turns build a rhythm count, which lets you carry more speed.
 
 ### Slalom
 
