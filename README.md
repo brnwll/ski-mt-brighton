@@ -1,0 +1,54 @@
+# Ski Mt. Brighton
+
+A 3D skiing game set on Mt. Brighton in Brighton, Michigan, with the old lift and run names: Red, Black, Blue, Green, Yellow, Orange, Silver, Intermediate and Bunny Hill.
+
+Fan-made. Not affiliated with the resort or its owner.
+
+## Play
+
+Open `index.html` in a browser. It needs an internet connection the first time, to load three.js and the sign font.
+
+| Key | Action |
+| --- | --- |
+| Left / Right (A / D) | Turn |
+| Up (W) | Push off, then tuck |
+| Down (S) | Slow down and stop |
+| Space | Hop |
+| C | First-person view |
+| M or Esc | Trail map and menu |
+| N | Sound on or off |
+
+Phones and tablets get on-screen buttons. Ski into the coloured ring at the bottom of a lift to ride it. Time speeds up until you reach the top.
+
+## Change it
+
+Edit the files in `src/`, then rebuild (Python 3, no packages needed):
+
+```
+python3 build.py
+```
+
+Don't edit `index.html` by hand: the build overwrites it.
+
+| File | What's in it |
+| --- | --- |
+| `src/page.html` | Page markup, styles, menus and on-screen controls |
+| `src/1-world.js` | Lift and run definitions, terrain, snow, sky, trees, time-of-day settings |
+| `src/2-lifts-and-buildings.js` | Signs, lodge, cars, fences, lamps, chairlifts, rope tows, other skiers |
+| `src/3-game.js` | Skier, physics, lift riding, camera, sound, trail map, interface |
+| `data/terrain.json` | Elevation grid, tree positions, lift end points, ski area boundary |
+
+Positions in `terrain.json` and in the `RUNS` list are on the elevation grid, where one unit is 3.52 m, x runs east and y runs south.
+
+## How true to life it is
+
+- **Terrain** comes from USGS elevation data. Heights are stretched about 25% so the summit is the published 230 ft above the lowest lift base; the raw data shows about 180 ft.
+- **Red, Black, Silver, Yellow, the Intermediate tows and the Rapid Tow** follow lift lines mapped in OpenStreetMap.
+- **Blue, Green, Orange and the Bunny Hill tow** are estimated from an old trail map.
+- **Run shapes and difficulty ratings** are approximations.
+
+## Credits
+
+- Elevation: USGS 3DEP, via [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)
+- Lift lines: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL
+- 3D engine: [three.js](https://threejs.org), MIT
