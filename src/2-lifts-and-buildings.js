@@ -22,11 +22,14 @@ function house(px,pz,ang,L,W,H,wall,o={}){const x=wx(px),z=wz(pz),g=gh(x,z),c=co
 const RED=0x8e2f2a;
 const ang=atan2(-22,15); // lodge runs along the bottom of the hill
 house(321.5,147,-.5,22,13,4.4,RED);house(328,139.5,ang,40,15,6.4,RED);house(336,127.8,ang,42,14,4.8,0x9a3a30);house(348,116.6,atan2(-9,14),44,11,4.2,RED);house(358,107.8,.3,9,8,3,0x7b5a3c);house(384,96.6,.16,54,26,6.5,0x9a8a74,{nowin:1,rh:4.5});
+const LODGE={x:wx(335.4),z:wz(136.4),a:-ang,fx:sin(-ang),fz:cos(-ang)};
 { // glass-fronted A-frame on the hill side of the lodge
- const x=wx(335.4),z=wz(136.4),g=gh(x,z),a=-ang,P=[],v=(p)=>V(...p);const tri=(p,c)=>{const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(p.flat(),3));q.computeVertexNormals();P.push([q,c])};
+ const{x,z,a}=LODGE,g=gh(x,z),P=[],v=(p)=>V(...p);const tri=(p,c)=>{const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(p.flat(),3));q.computeVertexNormals();P.push([q,c])};
  const W=7,H=11,Q=6;tri([[-W,-1,-Q],[-W,-1,Q],[0,H,Q],[-W,-1,-Q],[0,H,Q],[0,H,-Q]],0xf4f8fd);tri([[W,-1,Q],[W,-1,-Q],[0,H,-Q],[W,-1,Q],[0,H,-Q],[0,H,Q]],0xf4f8fd);
  P.push(bar(v([-W,-1,Q]),v([0,H+.2,Q]),.28,0x5a3b28),bar(v([W,-1,Q]),v([0,H+.2,Q]),.28,0x5a3b28));for(const k of[-3,0,3])P.push(bar(v([k,0,Q-.2]),v([k,H*(1-abs(k)/W),Q-.2]),.12,0x5a3b28));P.push(bar(v([-4.4,3.4,Q-.2]),v([4.4,3.4,Q-.2]),.12,0x5a3b28));
+ const dy=gh(x+LODGE.fx*6.6,z+LODGE.fz*6.6)-g;for(const e of[-1,1])P.push([box(1.25,2.5,.16),0x7a3b22,T(e*.66,1.2+dy,Q+.05)],[box(.7,.9,.2),0xffcf7a,T(e*.66,1.7+dy,Q+.05)],[box(.08,.34,.28),0xd8dde3,T(e*.16,1.1+dy,Q+.08)]);P.push([box(3.1,.22,.5),0x5a3b28,T(0,2.6+dy,Q+.1)]);
  const m=T(x,g,z,a),me=merge(P);me.applyMatrix4(m);mesh(me);const w=new THREE.BufferGeometry();w.setAttribute('position',new THREE.Float32BufferAttribute([-W+.5,-.6,Q-.4,W-.5,-.6,Q-.4,0,H-.7,Q-.4],3));w.computeVertexNormals();w.applyMatrix4(m);mesh(w,glass,false,false);boxes.push({x,z,c:cos(ang),s:sin(ang),a:W,b:Q+.5});
+ {const t=tex(cvs(256,72,q=>{q.fillStyle='#1a0b2a';q.fillRect(0,0,256,72);q.font='900 44px Overpass,Arial';q.textAlign='center';q.textBaseline='middle';q.shadowColor='#ff2f9a';q.shadowBlur=14;q.fillStyle='#ff8ac6';for(let i=0;i<3;i++)q.fillText('ARCADE',128,40)})),n=new THREE.Mesh(new THREE.PlaneGeometry(1.9,.53),new THREE.MeshBasicMaterial({map:t}));n.position.copy(V(0,3.25+dy,Q+.12).applyMatrix4(m));n.rotation.y=a;scene.add(n)}
  const f=V(sin(a),0,cos(a));sign(x+f.x*9+cos(a)*7.5,z+f.z*9-sin(a)*7.5,a,'Ski Lodge','#14213d','#fff',null,3.4,2.1);}
 sign(wx(361.5),wz(106),1.2,'Ski Patrol','#d9242b','#fff',null,2.8,2);sign(wx(327),wz(152),.6,'Bunny Hill',byId.bunny.c,byId.bunny.t,'ci',2.6,1.6);
 

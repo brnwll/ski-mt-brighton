@@ -32,6 +32,12 @@ Tap left, right, left, right, about one turn per bump. Skis snap into each turn 
 
 Eleven gates, rounding the inside pole of each. A missed gate adds 2 seconds (`PEN` in `src/3-game.js`). Your best time is kept in your browser, separately for skis and snowboard, and you race its ghost.
 
+<details><summary>Spoiler: there is an easter egg</summary>
+
+Ski in through the doors of the A-frame at the lodge to play *Black Diamond Brawl*, an original one-on-one arcade fighter. Arrows move, Z punch, X kick, C block, V special, Down + Z uppercut, Down + X sweep. Press 2 on its title screen for two players on one keyboard. The code is in `src/4-arcade.js`.
+
+</details>
+
 ## Change it
 
 Edit the files in `src/`, then rebuild (Python 3, no packages needed):
@@ -48,6 +54,7 @@ Don't edit `index.html` by hand: the build overwrites it.
 | `src/1-world.js` | Lift and run definitions, terrain, snow, sky, trees, time-of-day settings |
 | `src/2-lifts-and-buildings.js` | Signs, lodge, cars, fences, lamps, chairlifts, rope tows, other skiers |
 | `src/3-game.js` | Skier and snowboarder, physics, lift riding, camera, sound, trail map, interface |
+| `src/4-arcade.js` | The easter egg |
 | `data/terrain.json` | Elevation grid, tree positions, lift end points, ski area boundary |
 
 Positions in `terrain.json` and in the `RUNS` list are on the elevation grid, where one unit is 3.52 m, x runs east and y runs south.

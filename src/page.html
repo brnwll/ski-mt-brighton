@@ -3,7 +3,7 @@
 <title>Ski Mt. Brighton</title>
 <meta name="claude:search" content="A 3D skiing game set on Mt. Brighton in Brighton, Michigan, built from real elevation data. Pick a run by its old name (Red, Black, Blue, Green, Yellow, Orange, Silver, Intermediate, Bunny Hill), carve down with keyboard or touch, hit three jumps and a half pipe in the terrain park on skis or a snowboard, bash the moguls beside Yellow, race a timed slalom against your own ghost, and ride colour-coded chairlifts and rope tows back up with time sped up. Day, golden hour and night skiing, trail map, third-person ski simulator.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;900&family=Press+Start+2P&display=swap">
 <style>
 :root{--ink:#14213d;--snow:#f7fafd;--go:#e4572e;--line:#c9d5e3;--f:Overpass,"Highway Gothic","Trebuchet MS",sans-serif}
 *{box-sizing:border-box;min-width:0}
@@ -121,6 +121,33 @@ p{margin:0}
     <div class="keys kb" id="kb2"></div>
   </div>
 </section>
+<style>
+#fade{position:fixed;inset:0;background:#0b0710;opacity:0;pointer-events:none;transition:opacity .25s;z-index:8}
+#arcade{position:fixed;inset:0;z-index:7;display:grid;grid-template-rows:minmax(0,1fr);place-items:center;overflow:hidden;background:radial-gradient(60% 50% at 88% 100%,#ff8a2e66,transparent 70%),radial-gradient(70% 70% at 50% 30%,#5a3040 0,transparent 75%),repeating-linear-gradient(0deg,#3a2114 0 46px,#2a160d 46px 49px)}
+#cab{width:min(94vw,calc((100vh - 168px)*1.714),1080px);background:#14131f;border-radius:14px 14px 4px 4px;box-shadow:0 24px 80px #000c,inset 0 0 0 3px #2c2a44;overflow:hidden}
+#marq{height:58px;display:grid;place-items:center;background:linear-gradient(#ff5a2e,#c2184e);color:#ffe27a;font:clamp(13px,3.6vw,22px) "Press Start 2P",monospace;text-shadow:0 3px 0 #3a0820;box-shadow:0 0 50px #ff5a2e88;white-space:nowrap}
+#scr{position:relative;margin:12px 16px;border-radius:10px;overflow:hidden;box-shadow:0 0 0 6px #000,0 0 34px #4a7cff44;aspect-ratio:12/7}
+#arcv{width:100%;height:100%;display:block;image-rendering:pixelated}
+#scr::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 2px,#0000002e 2px 4px),radial-gradient(120% 110% at 50% 50%,transparent 62%,#000a)}
+#arck{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;align-items:center;padding:2px 16px 12px;color:#d9d6ee;font-size:15px}#arck b{color:#ffd84a}
+#arcx{height:38px;padding:3px 14px 0;border-radius:6px;background:#37334f;color:#fff;font-size:15px}
+#arcpad{display:none}
+.tc #arck span{display:none}
+.tc #arcpad{display:flex;justify-content:space-between;align-items:center;width:100%;padding:10px 14px calc(16px + env(safe-area-inset-bottom))}
+.tc #arcade{align-content:center;grid-template-rows:auto auto}
+.tc #cab{width:100%;border-radius:0}.tc #scr{margin:6px 0}
+#arcpad .d{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,52px);gap:4px}#arcpad .b{display:grid;grid-template-columns:repeat(2,74px);gap:10px}
+#arcpad button{background:#2b2842;color:#fff;border-radius:10px;font-size:14px;display:grid;place-items:center}#arcpad .b button{height:74px;border-radius:50%;box-shadow:inset 0 -5px 0 #0004}
+#arcpad button.on{filter:brightness(1.5)}#arcpad svg{width:24px;height:24px}
+@media(max-height:500px){.tc #arcade{grid-template-rows:minmax(0,1fr)}.tc #cab{width:min(100vw,calc(100vh*1.714));}.tc #marq{display:none}.tc #scr{margin:0}.tc #arck{position:absolute;top:4px;left:50%;transform:translateX(-50%);padding:0}.tc #arcx{opacity:.7;height:30px}.tc #arcpad{position:absolute;inset:auto 0 0 0;opacity:.72}#arcpad .d{grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,44px)}#arcpad .b{grid-template-columns:repeat(2,62px)}#arcpad .b button{height:62px}}
+</style>
+<section id="arcade" hidden aria-label="Arcade cabinet">
+ <div id="cab"><div id="marq">Black Diamond Brawl</div><div id="scr"><canvas id="arcv" width="768" height="448" aria-label="Fighting game screen"></canvas></div>
+  <div id="arck"><span><b>Arrows</b> move</span><span><b>Z</b> punch</span><span><b>X</b> kick</span><span><b>C</b> block</span><span><b>V</b> special</span><button id="arcx">Leave the lodge</button></div></div>
+ <div id="arcpad"><div class="d"><i></i><button data-a="u" aria-label="Jump"><svg viewBox="0 0 24 24"><path d="M12 5 4 18h16z" fill="currentColor"/></svg></button><i></i><button data-a="l" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M5 12 18 4v16z" fill="currentColor"/></svg></button><i></i><button data-a="r" aria-label="Right"><svg viewBox="0 0 24 24"><path d="M19 12 6 4v16z" fill="currentColor"/></svg></button><i></i><button data-a="d" aria-label="Duck"><svg viewBox="0 0 24 24"><path d="M12 19 4 6h16z" fill="currentColor"/></svg></button><i></i></div>
+  <div class="b"><button data-a="P" style="background:#d3262c">Punch</button><button data-a="K" style="background:#1f5fd0">Kick</button><button data-a="B" style="background:#15803d">Block</button><button data-a="S" style="background:#c98a12">Special</button></div></div>
+</section>
+<div id="fade"></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
 <script>const D=__DATA__;</script>
 <script>
