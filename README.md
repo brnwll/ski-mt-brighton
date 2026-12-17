@@ -14,8 +14,12 @@ Open `index.html` in a browser. It needs an internet connection the first time, 
 | Up (W) | Push off, then tuck |
 | Down (S) | Slow down and stop |
 | Space | Hop, or pop off a jump |
-| Left / Right in the air | Spin |
-| Down in the air | Grab |
+| Left / Right in the air | Helicopter spin |
+| Down in the air | Backflip |
+| Up in the air | Front flip |
+| Space in the air | Grab |
+| J | Build a jump |
+| H | Hike back up to your jump |
 | B | Skis or snowboard |
 | R | Start the slalom race |
 | C | First-person view |
@@ -23,6 +27,10 @@ Open `index.html` in a browser. It needs an internet connection the first time, 
 | N | Sound on or off |
 
 Phones and tablets get on-screen buttons. Ski into the coloured ring at the bottom of a lift to ride it. Time speeds up until you reach the top. You slide off facing uphill, so turn around to head down the run.
+
+### Building jumps
+
+Stop on a slope, point downhill and press J. Hold Space to shovel, then Enter to pack it down. Over 5 ft, the ski patrol comes to smash it. Press F to call friends: they shovel three times faster, and only with their help can a big one be packed before the patrol arrives. Up to six jumps are saved in your browser.
 
 ### Moguls
 
@@ -34,7 +42,7 @@ Eleven gates, rounding the inside pole of each. A missed gate adds 2 seconds (`P
 
 <details><summary>Spoiler: there is an easter egg</summary>
 
-Ski in through the doors of the A-frame at the lodge to play *Black Diamond Brawl*, an original one-on-one arcade fighter. Arrows move, Z punch, X kick, C block, V special, Down + Z uppercut, Down + X sweep. Press 2 on its title screen for two players on one keyboard. The code is in `src/4-arcade.js`.
+Ski in through the doors of the A-frame at the lodge to play *Black Diamond Brawl*, an original one-on-one arcade fighter. Arrows move, Z punch, X kick, C block, V special, Down + Z uppercut, Down + X sweep. Press 2 on its title screen for two players on one keyboard. The code is in `src/5-arcade.js`.
 
 </details>
 
@@ -54,7 +62,8 @@ Don't edit `index.html` by hand: the build overwrites it.
 | `src/1-world.js` | Lift and run definitions, terrain, snow, sky, trees, time-of-day settings |
 | `src/2-lifts-and-buildings.js` | Signs, lodge, cars, fences, lamps, chairlifts, rope tows, other skiers |
 | `src/3-game.js` | Skier and snowboarder, physics, lift riding, camera, sound, trail map, interface |
-| `src/4-arcade.js` | The easter egg |
+| `src/4-jumps.js` | Building jumps, friends and the ski patrol |
+| `src/5-arcade.js` | The easter egg |
 | `data/terrain.json` | Elevation grid, tree positions, lift end points, ski area boundary |
 
 Positions in `terrain.json` and in the `RUNS` list are on the elevation grid, where one unit is 3.52 m, x runs east and y runs south.

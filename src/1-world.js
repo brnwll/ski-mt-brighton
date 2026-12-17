@@ -35,16 +35,19 @@ const mogul=(x,z)=>{const s=MG.S(x,z),u=MG.U(x,z),m=mogMask(x,z,s,u);if(!m)retur
  const a=s+.55*sin(u*.43+s*.07),b=u+.5*sin(s*.31)+.35*sin(u*.9+2),p=(cos(a*PI/4)*cos(b*PI/3.1)+1)/2;
  return m*((1+.16*sin(s*.23+u*.6))*(.78*Math.pow(p,1.35)+.15*(cos(a*PI/2)+1))-.42)}; // a bump to one side or the other every 4 m, and a roll across each row
 const fallYaw=(x,z)=>atan2(baseH(x-5,z)-baseH(x+5,z),baseH(x,z-5)-baseH(x,z+5)); // straight down the hill, ignoring bumps
+// jumps the player has built: x,z is the lip, dx,dz points downhill, h is height, k is ramp length
+const CJ=[],cjY=(x,z)=>{let y=0;for(const j of CJ){const X=x-j.x,Z=z-j.z,s=X*j.dx+Z*j.dz;if(s<-j.k||s>.8)continue;const u=abs(-X*j.dz+Z*j.dx);if(u>2.1)continue;y=max(y,j.h*(1-sm(1.35,2.1,u))*(s<=0?(s/j.k+1)**2:1-s/.8))}return y},nearCJ=(x,z)=>CJ.some(j=>hypot(x-j.x,z-j.z)<j.k+1.5);
+const gh=(x,z)=>CJ.length?ghill(x,z)+cjY(x,z):ghill(x,z);
 const inPark=(x,z)=>{const s=PK.S(x,z),u=PK.U(x,z);return s>PK.s0&&s<PK.s1&&u>PK.u0&&u<PK.u1};
 const pipeIn=(s,u)=>s>114&&s<262&&abs(u-PIPE.u)<PIPE.w+.4;
 const pipeY=a=>{const{w,f,D:H,up}=PIPE;if(a<f)return up-H;if(a<w){const x=(a-f)/(w-f)*.955;return up-H+H*(1-sqrt(1-x*x))/.7034}return up*(1-sm(w+2.5,w+8.5,a))};
-function gh(x,z){const b=baseH(x,z);{const m=mogul(x,z);if(m)return b+MG.H*m}
+function ghill(x,z){const b=baseH(x,z);{const m=mogul(x,z);if(m)return b+MG.H*m}
  const s=PK.S(x,z);if(s<PK.s0||s>PK.s1)return b;const u=PK.U(x,z);if(u<PK.u0||u>PK.u1)return b;
  const e=sm(92,112,s)*(1-sm(264,285,s)),a=sm(4,8,u)*(1-sm(58,65,u))*e,k=sm(24,30,u);let h=a?lerp(b,lerp(grade[0](s),grade[1](s),k),a):b;
  if(u<24){const c=1-sm(5,7.5,abs(u-JU));if(c>0)for(const j of JUMPS){const t=s-j.s;if(t>-j.k&&t<j.t+j.d)h+=c*j.h*(t<=0?(t/j.k+1)**2:t<j.t?1:1-sm(0,1,(t-j.t)/j.d))}}
  else if(s>PIPE.s0&&s<PIPE.s1)h+=pipeY(abs(u-PIPE.u))*sm(PIPE.s0,126,s)*(1-sm(250,PIPE.s1,s));
  return h}
-const gn=(x,z,o,e=inPark(x,z)?.2:inMog(x,z)?.3:1.6)=>o.set(gh(x-e,z)-gh(x+e,z),2*e,gh(x,z-e)-gh(x,z+e)).normalize();
+const gn=(x,z,o,e=inPark(x,z)?.2:inMog(x,z)?.3:CJ.length&&nearCJ(x,z)?.2:1.6)=>o.set(gh(x-e,z)-gh(x+e,z),2*e,gh(x,z-e)-gh(x,z+e)).normalize();
 
 /* ---------- lifts and runs ---------- */
 const LIFTS=[
