@@ -1,8 +1,8 @@
 /* ---------- signs ---------- */
-const DI={ci:'<circle cx="10" cy="10" r="9"/>',sq:'<path d="M1.5 1.5h17v17h-17z"/>',di:'<path d="M10 0l9 10-9 10L1 10z"/>',dd:'<path d="M10 0l9 10-9 10L1 10zM30 0l9 10-9 10-9-10z"/>'},DC={ci:'#12a150',sq:'#1769d1',di:'#14161a',dd:'#14161a'};
-const icon=d=>`<svg viewBox="0 0 ${d=='dd'?40:20} 20" fill="${DC[d]}" stroke="#fff" stroke-width="1.6" aria-hidden="true">${DI[d]}</svg>`;
+const DI={ci:'<circle cx="10" cy="10" r="9"/>',sq:'<path d="M1.5 1.5h17v17h-17z"/>',di:'<path d="M10 0l9 10-9 10L1 10z"/>',dd:'<path d="M10 0l9 10-9 10L1 10zM30 0l9 10-9 10-9-10z"/>',pk:'<path d="M9 3h22a7 7 0 0 1 0 14H9a7 7 0 0 1 0-14z"/>'},DC={ci:'#12a150',sq:'#1769d1',di:'#14161a',dd:'#14161a',pk:'#ff8a1f'};
+const icon=d=>`<svg viewBox="0 0 ${d=='dd'||d=='pk'?40:20} 20" fill="${DC[d]}" stroke="#fff" stroke-width="1.6" aria-hidden="true">${DI[d]}</svg>`;
 const signTex=(txt,c,t,d)=>tex(cvs(512,160,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle=c;g.fillRect(9,9,w-18,h-18);g.fillStyle=t;let f=92;g.font=`900 ${f}px Overpass,Arial`;const room=d?350:450;while(g.measureText(txt).width>room)g.font=`900 ${f-=4}px Overpass,Arial`;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,d?300:256,h/2+7);
- if(d){g.save();g.translate(d=='dd'?22:38,h/2-34);g.scale(3.4,3.4);g.fillStyle=DC[d];g.strokeStyle='#fff';g.lineWidth=1.8;const p=new Path2D(d=='ci'?'M10 1a9 9 0 1 0 .01 0z':DI[d].match(/d="([^"]+)/)[1]);if(d=='dd')g.scale(.66,.66);g.fill(p);g.stroke(p);g.restore()}}));
+ if(d){g.save();g.translate(d=='dd'||d=='pk'?22:38,h/2-34);g.scale(3.4,3.4);g.fillStyle=DC[d];g.strokeStyle='#fff';g.lineWidth=1.8;const p=new Path2D(d=='ci'?'M10 1a9 9 0 1 0 .01 0z':DI[d].match(/d="([^"]+)/)[1]);if(d=='dd'||d=='pk')g.scale(.66,.66);g.fill(p);g.stroke(p);g.restore()}}));
 const postG=cyl(.06,.06,2.6,6);
 function sign(x,z,face,txt,c,t,d,w=2.6,y=1.9){const m=new THREE.MeshLambertMaterial({map:signTex(txt,c,t,d),emissive:0xffffff,emissiveIntensity:.12});m.emissiveMap=m.map;const b=new THREE.Mesh(new THREE.PlaneGeometry(w,w*160/512),m),g=gh(x,z);const back=new THREE.Mesh(b.geometry,m);
  const G=new THREE.Group();b.position.z=.07;b.userData.sg=()=>signTex(txt,c,t,d);back.rotation.y=PI;back.position.z=-.07;G.add(b,back);G.position.set(x,g+y+w*.16,z);G.rotation.y=face;b.castShadow=true;scene.add(G);for(const s of[-1,1]){const p=new THREE.Mesh(postG,VCwood);p.position.set(s*w*.36,-y*.5-w*.1,-.02);p.scale.y=(y+w*.2)/2.6*1.1;G.add(p)}return G}
@@ -38,6 +38,15 @@ sign(wx(361.5),wz(106),1.2,'Ski Patrol','#d9242b','#fff',null,2.8,2);sign(wx(327
 
 /* orange snow fence round the boundary */
 {const P=[],L=poly.length;for(let i=0;i<L;i++){const a=poly[i],b=poly[(i+1)%L],d=hypot(b[0]-a[0],b[1]-a[1]),n=max(1,round(d/3));if(i>=L-2)continue;for(let k=0;k<n;k++){const p=q=>{const x=lerp(a[0],b[0],q/n),z=lerp(a[1],b[1],q/n);return V(x,gh(x,z),z)},A=p(k),B=p(k+1);P.push([cyl(.035,.035,1.3,4),0x3c4148,T(A.x,A.y+.6,A.z)]);for(const h of[.3,.62,.94])P.push(bar(A.clone().setY(A.y+h),B.clone().setY(B.y+h),.035,0xf2711c,4))}}const m=mesh(merge(P),VC,false,false)}
+
+/* park dressing: blue-dyed lips, orange side flags, entrance banner */
+{const P=[],mk=(a,w,c,dy=.04)=>{for(let i=1;i<a.length;i++){const[A,B]=[a[i-1],a[i]],ds=B[0]-A[0],du=B[1]-A[1],l=hypot(ds,du),os=-du/l*w,ou=ds/l*w,v=[[A[0]-os,A[1]-ou],[A[0]+os,A[1]+ou],[B[0]-os,B[1]-ou],[B[0]+os,B[1]+ou]].map(q=>{const[x,z]=PK.at(...q);return[x,gh(x,z)+dy,z]}),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([...v[0],...v[1],...v[2],...v[1],...v[3],...v[2]],3));g.setAttribute('normal',new THREE.Float32BufferAttribute([0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0],3));P.push([g,c])}};
+ const ln=(a,b,n)=>Array.from({length:n+1},(_,i)=>[lerp(a[0],b[0],i/n),lerp(a[1],b[1],i/n)]),BL=0x2a7fe0;
+ for(const j of JUMPS){mk(ln([j.s-.2,JU-5],[j.s-.2,JU+5],16),.16,BL);mk(ln([j.s-1.1,JU-5],[j.s-1.1,JU+5],16),.06,BL);mk(ln([j.s+j.t,JU-5],[j.s+j.t,JU+5],16),.1,BL);
+  for(const e of[-1,1])for(const t of[-j.k,0,j.t]){const[x,z]=PK.at(j.s+t,JU+e*6.9),y=gh(x,z);P.push([cyl(.025,.03,1.9,5),0xc9a25a,T(x,y+.9,z)],[box(.04,.36,.55),0xf2611c,T(x+PK.dx*.28,y+1.62,z+PK.dz*.28,PK.yaw)])}}
+ for(const e of[-1,1])mk(ln([124,PIPE.u+e*(PIPE.w+.14)],[252,PIPE.u+e*(PIPE.w+.14)],160),.09,BL);
+ const m=mesh(merge(P),new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),false,true);
+ for(const[u,t]of[[JU,'Jump Line'],[PIPE.u,'Half Pipe']]){const[x,z]=PK.at(u==JU?99:108,u),a=atan2(-PK.dx,-PK.dz);sign(x,z,a,t,'#14213d','#fff','pk',6.4,4);for(const e of[-1,1])addC(x+cos(a)*e*2.3,z-sin(a)*e*2.3,.15)}}
 
 /* lamp posts */
 const lampPts=[];{const g=merge([[cyl(.1,.16,10,6),0x59616b,T(0,5,0)],[box(.12,.12,1.7),0x59616b,T(0,9.9,.6)],[box(.85,.22,.6),0x3a4049,T(0,9.85,1.4,0,.35)]]),I=new THREE.InstancedMesh(g,VC,poles.length),b=new THREE.InstancedMesh(box(.7,.06,.46),glow,poles.length);
@@ -92,6 +101,6 @@ function moveLifts(wdt){for(const l of LIFTS){l.off+=l.speed*wdt;if(!l.kind)cont
 
 /* other skiers */
 const npcN=22,npc=new THREE.InstancedMesh(standing,VC,npcN),NP=[];npc.castShadow=true;npc.frustumCulled=false;scene.add(npc);seed=5;
-{const main=runs.filter(r=>r.name!='Rapid Tow');for(let i=0;i<npcN;i++){const r=main[i%main.length];NP.push({r,s:rnd()*r.L,v:r.name=='Bunny Hill'?2.2:5+rnd()*5,w:.5+rnd()*.35,f:9+rnd()*7,o:(rnd()-.5)*.3});npc.setColorAt(i,col.set(JK[(rnd()*9)|0]))}}
+{const main=runs.filter(r=>r.name!='Rapid Tow'&&r.name!='Terrain Park');for(let i=0;i<npcN;i++){const r=main[i%main.length];NP.push({r,s:rnd()*r.L,v:r.name=='Bunny Hill'?2.2:5+rnd()*5,w:.5+rnd()*.35,f:9+rnd()*7,o:(rnd()-.5)*.3});npc.setColorAt(i,col.set(JK[(rnd()*9)|0]))}}
 const qa=new THREE.Quaternion(),qb=new THREE.Quaternion(),UP=V(0,1,0),nv=V(0,0,0);
 function moveNpc(wdt){NP.forEach((n,i)=>{n.s+=n.v*wdt;if(n.s>n.r.L)n.s%=n.r.L;const o=runPt(n.r,n.s,tmpO),a=n.s/n.f,l=(sin(a)*n.w*.5+n.o)*(n.r.w-8)*.8,sl=cos(a)*n.w*.4*(n.r.w-8)/n.f;const x=o.x-o.dz*l,z=o.z+o.dx*l;gn(x,z,nv);O_.position.set(x,gh(x,z),z);qa.setFromUnitVectors(UP,nv);qb.setFromAxisAngle(UP,atan2(o.dx-o.dz*sl,o.dz+o.dx*sl));O_.quaternion.copy(qa).multiply(qb);qb.setFromAxisAngle(V(0,0,1),sin(a)*.35);O_.quaternion.multiply(qb);O_.scale.setScalar(sm(0,6,n.s)*sm(0,6,n.r.L-n.s));n.x=x;n.z=z;O_.updateMatrix();npc.setMatrixAt(i,O_.matrix)});npc.instanceMatrix.needsUpdate=true}

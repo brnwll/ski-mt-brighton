@@ -13,7 +13,10 @@ Open `index.html` in a browser. It needs an internet connection the first time, 
 | Left / Right (A / D) | Turn |
 | Up (W) | Push off, then tuck |
 | Down (S) | Slow down and stop |
-| Space | Hop |
+| Space | Hop, or pop off a jump |
+| Left / Right in the air | Spin |
+| Down in the air | Grab |
+| B | Skis or snowboard |
 | C | First-person view |
 | M or Esc | Trail map and menu |
 | N | Sound on or off |
@@ -35,7 +38,7 @@ Don't edit `index.html` by hand: the build overwrites it.
 | `src/page.html` | Page markup, styles, menus and on-screen controls |
 | `src/1-world.js` | Lift and run definitions, terrain, snow, sky, trees, time-of-day settings |
 | `src/2-lifts-and-buildings.js` | Signs, lodge, cars, fences, lamps, chairlifts, rope tows, other skiers |
-| `src/3-game.js` | Skier, physics, lift riding, camera, sound, trail map, interface |
+| `src/3-game.js` | Skier and snowboarder, physics, lift riding, camera, sound, trail map, interface |
 | `data/terrain.json` | Elevation grid, tree positions, lift end points, ski area boundary |
 
 Positions in `terrain.json` and in the `RUNS` list are on the elevation grid, where one unit is 3.52 m, x runs east and y runs south.
@@ -45,6 +48,7 @@ Positions in `terrain.json` and in the `RUNS` list are on the elevation grid, wh
 - **Terrain** comes from USGS elevation data. Heights are stretched about 25% so the summit is the published 230 ft above the lowest lift base; the raw data shows about 180 ft.
 - **Red, Black, Silver, Yellow, the Intermediate tows and the Rapid Tow** follow lift lines mapped in OpenStreetMap.
 - **Blue, Green, Orange and the Bunny Hill tow** are estimated from an old trail map.
+- **The terrain park** (three jumps and a half pipe beside the Black chair) is placed from memory. Its shape is drawn in code, in the terrain park section of `src/1-world.js`.
 - **Run shapes and difficulty ratings** are approximations.
 
 ## Credits

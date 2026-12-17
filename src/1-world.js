@@ -12,9 +12,25 @@ const raw=u16(D.h),N=241,M=481,CELL=S/2,Hf=new Float32Array(M*M);
 {const g=(i,j)=>raw[clamp(j,0,N-1)*N+clamp(i,0,N-1)]/500-20, mid=(a,b,c,d)=>(9*(b+c)-a-d)/16;
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){Hf[2*j*M+2*i]=g(i,j);if(i<N-1)Hf[2*j*M+2*i+1]=mid(g(i-1,j),g(i,j),g(i+1,j),g(i+2,j))}
  for(let j=0;j<N-1;j++)for(let i=0;i<M;i++){const r=k=>Hf[clamp(2*(j+k),0,M-1)*M+i];Hf[(2*j+1)*M+i]=mid(r(-1),r(0),r(1),r(2))}}
-const gh=(x,z)=>{const a=clamp((x+HALF)/CELL,0,M-1.001),b=clamp((z+HALF)/CELL,0,M-1.001),i=a|0,j=b|0,u=a-i,v=b-j,k=j*M+i;
+const baseH=(x,z)=>{const a=clamp((x+HALF)/CELL,0,M-1.001),b=clamp((z+HALF)/CELL,0,M-1.001),i=a|0,j=b|0,u=a-i,v=b-j,k=j*M+i;
  return (Hf[k]*(1-u)+Hf[k+1]*u)*(1-v)+(Hf[k+M]*(1-u)+Hf[k+M+1]*u)*v};
-const gn=(x,z,o,e=1.6)=>o.set(gh(x-e,z)-gh(x+e,z),2*e,gh(x,z-e)-gh(x,z+e)).normalize();
+
+/* ---------- terrain park: a line of three jumps beside the Black chair, half pipe on the Intermediate side ----------
+   s = metres downhill from the top of the Black chair, u = metres from its line towards Intermediate */
+const PK=(()=>{const v=D.lifts.black,bx=wx(v[0]),bz=wz(v[1]),tx=wx(v[2]),tz=wz(v[3]),L=hypot(bx-tx,bz-tz),dx=(bx-tx)/L,dz=(bz-tz)/L;return{tx,tz,dx,dz,ux:-dz,uz:dx,s0:90,s1:288,u0:3,u1:66,yaw:atan2(dx,dz),
+ at:(s,u)=>[tx+dx*s-dz*u,tz+dz*s+dx*u],S:(x,z)=>(x-tx)*dx+(z-tz)*dz,U:(x,z)=>-(x-tx)*dz+(z-tz)*dx}})();
+const JUMPS=[{s:124,h:1.1,k:7,t:7,d:9},{s:172,h:1.6,k:9,t:10,d:11},{s:226,h:2.1,k:10,t:13,d:13}],JU=15; // lip, height, kicker, table and landing lengths
+const PIPE={u:42,w:7.5,f:2.2,s0:112,s1:266,up:2.2,D:3.2}; // centre line, half width, half flat, ends, deck height, wall height
+const grade=[0,1].map(k=>{const a=[],us=k?[34,38,42,46,50]:[9,12,15,18,21],m=s=>{let t=0;for(const u of us)t+=baseH(...PK.at(s,u));return t/us.length};for(let s=80;s<=300;s+=2){let t=0,w=0;for(let q=-26;q<=26;q+=2){const g=exp(-q*q/260);t+=m(s+q)*g;w+=g}a.push(t/w)}return s=>{const i=clamp((s-80)/2,0,a.length-1.001),j=i|0;return lerp(a[j],a[j+1],i-j)}});
+const inPark=(x,z)=>{const s=PK.S(x,z),u=PK.U(x,z);return s>PK.s0&&s<PK.s1&&u>PK.u0&&u<PK.u1};
+const pipeIn=(s,u)=>s>114&&s<262&&abs(u-PIPE.u)<PIPE.w+.4;
+const pipeY=a=>{const{w,f,D:H,up}=PIPE;if(a<f)return up-H;if(a<w){const x=(a-f)/(w-f)*.955;return up-H+H*(1-sqrt(1-x*x))/.7034}return up*(1-sm(w+2.5,w+8.5,a))};
+function gh(x,z){const b=baseH(x,z),s=PK.S(x,z);if(s<PK.s0||s>PK.s1)return b;const u=PK.U(x,z);if(u<PK.u0||u>PK.u1)return b;
+ const e=sm(92,112,s)*(1-sm(264,285,s)),a=sm(4,8,u)*(1-sm(58,65,u))*e,k=sm(24,30,u);let h=a?lerp(b,lerp(grade[0](s),grade[1](s),k),a):b;
+ if(u<24){const c=1-sm(5,7.5,abs(u-JU));if(c>0)for(const j of JUMPS){const t=s-j.s;if(t>-j.k&&t<j.t+j.d)h+=c*j.h*(t<=0?(t/j.k+1)**2:t<j.t?1:1-sm(0,1,(t-j.t)/j.d))}}
+ else if(s>PIPE.s0&&s<PIPE.s1)h+=pipeY(abs(u-PIPE.u))*sm(PIPE.s0,126,s)*(1-sm(250,PIPE.s1,s));
+ return h}
+const gn=(x,z,o,e=inPark(x,z)?.2:1.6)=>o.set(gh(x-e,z)-gh(x+e,z),2*e,gh(x,z-e)-gh(x,z+e)).normalize();
 
 /* ---------- lifts and runs ---------- */
 const LIFTS=[
@@ -31,9 +47,10 @@ const LIFTS=[
  {id:'rapid',name:'Rapid Tow',c:'#8a5a33',t:'#fff',kind:0,d:'ci',extra:1}];
 const RUNS=[
  ['red','Red',34,[373,243,345,218,328,203,313,188]],
- ['black','Black',36,[381,233,362,208,344,188,327,170]],
- ['int1','Intermediate',44,[381,194,360,178,337,152]],
- ['int2','Intermediate',36,[388,178,366,160,343,142]],
+ ['black','Black',24,[378.3,237.5,363,219.3,345.7,199,322.8,172.2]],
+ ['black','Terrain Park',56,[[95,30],[180,34],[275,34]].flatMap(p=>{const q=PK.at(...p);return[q[0]/S+390,q[1]/S+180]}),'pk'],
+ ['int1','Intermediate',44,[374.5,190.5,358,176.5,337,152]],
+ ['int2','Intermediate',36,[382.5,174.5,364,159,343,142]],
  ['blue','Blue',36,[402,163,376,150,352,134]],
  ['green','Green',40,[411,146,390,130,366,110]],
  ['yellow','Yellow',38,[422,151,437,128,452,105]],
@@ -87,6 +104,7 @@ const liftD=(x,z)=>{let m=1e9;for(const l of LIFTS){const v=D.lifts[l.id];m=min(
 const poles=[];for(const r of runs)for(const sd of[-1,1])for(let s=14;s<r.L;s+=46){const o=runPt(r,s,{}),x=o.x-o.dz*sd*(r.w/2+2),z=o.z+o.dx*sd*(r.w/2+2);
  if(!inPoly(x,z)||liftD(x,z)<6||poles.some(p=>hypot(p[0]-x,p[1]-z)<34)||runs.some(q=>runD(q,x,z)<q.w/2-1))continue;poles.push([x,z,o.x,o.z]);addC(x,z,.45)}
 for(const p of[[322,146],[334,131],[345,120],[357,107],[316,158]])poles.push([wx(p[0]),wz(p[1]),wx(p[0])+9,wz(p[1])+9]);
+for(const s of[104,152,202,256]){const a=PK.at(s,25),b=PK.at(s,32);poles.push([...a,...b]);addC(...a,.4)}
 
 /* ---------- ground paint: R groomed, G corduroy angle, B lamp light / second map: plowed lot + roads ---------- */
 const GT=1024,g2=v=>(v+HALF)/(2*HALF)*GT;
@@ -126,9 +144,14 @@ snowMat.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{uG:{value:gmap},uD:{valu
  totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.9,.74)*gm_.b*uNight*.56;`)};
 {const K=60;for(let cj=0;cj<8;cj++)for(let ci=0;ci<8;ci++){const n=K+1,p=new Float32Array(n*n*3),no=new Float32Array(n*n*3),ix=new Uint16Array(K*K*6);let o=0;
  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const a=ci*K+i,b=cj*K+j,k=(j*n+i)*3,h=(q,r)=>Hf[clamp(r,0,M-1)*M+clamp(q,0,M-1)];p[k]=a*CELL-HALF;p[k+1]=h(a,b);p[k+2]=b*CELL-HALF;
+  const ps=PK.S(p[k],p[k+2]),pu=PK.U(p[k],p[k+2]);if(ps>PK.s0&&ps<PK.s1&&pu>PK.u0&&pu<PK.u1)p[k+1]=gh(p[k],p[k+2])-(ps>PK.s0+3&&ps<PK.s1-3&&pu>PK.u0+3&&pu<PK.u1-3?7:0); // the fine park mesh covers this
   const nx=h(a-1,b)-h(a+1,b),nz=h(a,b-1)-h(a,b+1),l=hypot(nx,2*CELL,nz);no[k]=nx/l;no[k+1]=2*CELL/l;no[k+2]=nz/l;
   if(i<K&&j<K){const q=j*n+i;ix[o++]=q;ix[o++]=q+n;ix[o++]=q+1;ix[o++]=q+1;ix[o++]=q+n;ix[o++]=q+n+1}}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(no,3));g.setIndex(new THREE.BufferAttribute(ix,1));g.computeBoundingSphere();mesh(g,snowMat,false,true)}}
+// the park gets its own finer mesh so lips and pipe walls are crisp
+{const us=[],ss=[];for(let u=PK.u0;u<PK.u1;u+=(u>33.2&&u<50.8)?.32:.75)us.push(u);us.push(PK.u1);const cut=JUMPS.flatMap(j=>[j.s-.01,j.s+.05]);for(let s=PK.s0;s<PK.s1;s+=.6)if(!cut.some(c=>abs(c-s)<.25))ss.push(s);ss.push(PK.s1,...cut);ss.sort((a,b)=>a-b);
+ const n=us.length,Q=90,nv=V(0,0,0);for(let q=0;q<ss.length-1;q+=Q){const r=ss.slice(q,q+Q+1),p=[],no=[],ix=[];r.forEach((s,j)=>us.forEach((u,i)=>{const[x,z]=PK.at(s,u);p.push(x,gh(x,z)+.015,z);gn(x,z,nv);no.push(nv.x,nv.y,nv.z);if(j&&i){const k=j*n+i;ix.push(k-n-1,k-n,k-1,k-n,k,k-1)}}));
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(no,3));g.setIndex(ix);mesh(g,snowMat,true,true)}}
 // countryside beyond the surveyed square
 const hills=(x,z)=>4+9*sin(x*.0031+1.3)*cos(z*.0027)+5*sin(x*.0071-z*.0052);
 const farH=(x,z)=>{const m=max(abs(x),abs(z));if(m<=HALF)return gh(x,z);const s=m/HALF;return lerp(gh(x/s,z/s),hills(x,z),sm(1,1.5,s))};
