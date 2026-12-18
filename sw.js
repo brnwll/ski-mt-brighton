@@ -1,5 +1,5 @@
 // Makes the installed game open with no signal. build.py fills in the version, so each new build replaces the old cache.
-const CACHE = "ski-mt-brighton-3bcfa62cf7";
+const CACHE = "ski-mt-brighton-0b843173aa";
 const CORE = ["./", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 const ENGINE = "https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js", FONTS = "https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;900&family=Press+Start+2P&display=swap";
 

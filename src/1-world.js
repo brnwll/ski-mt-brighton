@@ -93,7 +93,7 @@ const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(62,1,.15,5200);sce
 const sun=new THREE.DirectionalLight(0xffffff,2.5),hemi=new THREE.HemisphereLight(0xffffff,0xffffff,1.5);scene.add(sun,sun.target,hemi);
 sun.castShadow=true;sun.shadow.mapSize.setScalar(TOUCH?1024:2048);{const s=sun.shadow.camera;s.left=s.bottom=-46;s.right=s.top=46;s.near=1;s.far=320;sun.shadow.bias=-.0006;sun.shadow.normalBias=.05}
 const lampNear=new THREE.PointLight(0xffe6bd,0,60,1.2);scene.add(lampNear);
-const U={uNight:{value:0},uShade:{value:new THREE.Color()},uT:{value:0}};
+const U={uNight:{value:0},uPow:{value:0},uShade:{value:new THREE.Color()},uT:{value:0}};
 const TOD={
  day:{n:'Day',top:0x2a6fc4,hor:0xd5e7f5,sun:0xfff2dc,si:2.35,dir:[-.62,.62,.3],hs:0xc4dbff,hg:0xdfe9fb,hi:1.75,fog:0xd5e7f5,night:0,glow:.35},
  gold:{n:'Golden hour',top:0x41619f,hor:0xffc995,sun:0xffcf98,si:3.3,dir:[-.84,.34,.2],hs:0xc3d2f6,hg:0xf7ebe4,hi:2.15,fog:0xf3cdb0,night:.25,glow:.8},
@@ -143,7 +143,7 @@ const snowMat=new THREE.MeshLambertMaterial({color:0xffffff});
 snowMat.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{uG:{value:gmap},uD:{value:dmap}});
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;');
  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
- varying vec3 vW;uniform sampler2D uG,uD;uniform float uNight;
+ varying vec3 vW;uniform sampler2D uG,uD;uniform float uNight,uPow;
  float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
  float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}
  vec4 gm_;`).replace('#include <color_fragment>',`#include <color_fragment>
@@ -153,11 +153,12 @@ snowMat.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{uG:{value:gmap},uD:{valu
  float run_=smoothstep(.88,1.,gm_.r);
  vec3 sn=mix(vec3(.90,.925,.965),vec3(.985,.99,1.),big);
  sn*=1.-(1.-run_)*.10*(1.-fine)*smoothstep(140.,20.,ds_);
- float an_=ga_*3.14159;float co_=sin(dot(vW.xz,vec2(cos(an_),sin(an_)))*13.);
+ float an_=ga_*3.14159;float rp_=run_;run_*=1.-uPow;float co_=sin(dot(vW.xz,vec2(cos(an_),sin(an_)))*13.);
  sn*=1.-run_*(.055+.055*co_)*smoothstep(38.,4.,ds_);
  sn*=1.-run_*.035*sin(dot(vW.xz,vec2(cos(an_),sin(an_)))*1.15)*smoothstep(500.,60.,ds_);
  sn*=mix(1.,.955,run_);
- float pl=smoothstep(.2,.6,dm_.r);sn=mix(sn,mix(vec3(.50,.52,.56),vec3(.80,.82,.86),ns(vW.xz*vec2(.22,.5))),pl*.8);
+ sn*=1.-uPow*(.035*ns(vW.xz*vec2(.35,.9))+.03*ns(vW.xz*2.4))*smoothstep(90.,6.,ds_);sn=mix(sn,vec3(.97,.98,1.),uPow*.35*big);
+ float pl=smoothstep(.2,.6,dm_.r)*(1.-uPow*.55);sn=mix(sn,mix(vec3(.50,.52,.56),vec3(.80,.82,.86),ns(vW.xz*vec2(.22,.5))),pl*.8);
  sn=mix(sn,mix(vec3(.66,.78,.88),vec3(.86,.92,.97),ns(vW.xz*.06)),dm_.g);
  float out_=1.-in_;if(out_>0.){float wd=smoothstep(.50,.62,ns(vW.xz*.006)*.65+ns(vW.xz*.021)*.35)*smoothstep(430.,620.,max(abs(vW.x),abs(vW.z)));sn=mix(sn,mix(vec3(.30,.31,.33),vec3(.50,.49,.50),ns(vW.xz*vec2(.09,.16))),wd*.8);}
  diffuseColor.rgb=sn;`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
