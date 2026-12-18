@@ -107,7 +107,7 @@ function land(g){const n=P.n;P.y=g;gn(P.x,P.z,n);const vn=P.vx*n.x+P.vy*n.y+P.vz
  const sp=sqrt(P.vx*P.vx+P.vy*P.vy+P.vz*P.vz),hx=sin(P.h),hz=cos(P.h),hn=hx*n.x+hz*n.z,al=sp>1?(P.vx*hx+P.vy*0+P.vz*hz-hn*(P.vx*n.x+P.vy*n.y+P.vz*n.z))/sqrt(max(.02,1-hn*hn))/sp:1;
  ps.land=clamp(-vn/6,0,1);thump(80,clamp(-vn*.06,.05,.5));for(let i=0;i<min(30,-vn*6);i++)spray(P.x,P.y,P.z,P.vx*.6,.6,P.vz*.6);
  const pa=P.pa,fr_=abs(P.flip-round(P.flip/(2*PI))*2*PI),nf=round(abs(P.flip)/(2*PI)),bk_=P.flip<0;P.pa=0;P.flip=P.fv=P.gs=P.gf=0;if(fr_>1.05){crash(fr_>2.2?'Landed on your head!':'Came up short on the flip!');return}
- if(-vn>(P.mg?8.5:P.own?18:12.5)||(abs(al)<.3&&sp>9&&!(pa&&abs(P.spinA)<.5))){crash();return}
+ if(-vn>(P.mg?8.5:P.own?18+2*max(0,P.own-3.2):12.5)||(abs(al)<.3&&sp>9&&!(pa&&abs(P.spinA)<.5))){crash();return}
  if(al<-.3){P.h+=PI;if(rider=='board')P.sw^=1;else P.tw=PI} // landed backwards: ride out switch, or whip the skis round
  const deg=round(abs(P.spinA)/PI)*180,trick=trickName(nf,bk_,deg,P.gt>.25);if(P.t>.62||nf){stat.air=max(stat.air||0,P.t);say([trick||(pa?'Out of the pipe':P.t>1.1?'Big air':'Clean landing'),P.t.toFixed(1)+' s of air'].join('  ·  '),1.9);if(P.own)landedTrick(trick,P.t)}}
 function trickName(nf,back,deg,grab){const m=['','','Double ','Triple ','Quad '],f=nf?(m[min(nf,4)]||'')+(back?'backflip':'front flip'):'';let s=deg<180?'':deg%360?String(deg):f?String(deg):(m[min(deg/360,4)]||'')+'helicopter'+(deg>360?' '+deg:' 360');const t=[f,s].filter(Boolean).join(' ');return t?t[0].toUpperCase()+t.slice(1)+(grab?' with a grab':''):grab?'Nice grab':''}
@@ -159,7 +159,7 @@ function step(dt){if((rhy.t+=dt)>1.3&&rhy.n){if(rhy.n>=6)say(`${rhy.n} quick tur
  const ox=n.x,oy=n.y,oz=n.z;P.vx=vx;P.vy=vy;P.vz=vz;P.x+=vx*dt;P.z+=vz*dt;collide();
  const g=gh(P.x,P.z);gn(P.x,P.z,n);const gv=-(n.x*P.vx+n.z*P.vz)/n.y,kink=(pk||cj&&cj0)&&sp>3&&vy-gv>.4;
  if(K.jump||kink||(!pk&&!cj&&P.sv-gv>(mg?4.6:1.35)&&sp>(mg?9.6:7))){const up=pk||cj?vy:max(gv,P.sv);P.air=true;P.t=0;P.y=g+.02;P.vy=K.jump?max(up,gv)+(rider=='board'?3.9:3.6):up;if(K.jump)thump(150,.18);K.jump=0;P.spinA=0;P.gt=0;P.pa=0;P.y0=P.y;P.flip=P.fv=P.gs=P.gf=0;P.hu=P.tu>.35?1:0;P.hd=P.td>.35?1:0;P.hj=P.tj>.35||K.jump?1:0; // a press just before the lip counts; a long tuck or brake doesn't
-  P.own=cj;
+  P.own=cj?CJ.reduce((m,j)=>hypot(P.x-j.x,P.z-j.z)<j.k+jw(j.h)?max(m,j.h):m,.01):0; // height of the jump you left, for how hard a landing it can take
   if(pipe&&abs(pu_-PIPE.u)>PIPE.w-1.5&&P.vy>1.2){ // off the lip: carry down the pipe and drop back onto the same wall
    const sd=Math.sign(pu_-PIPE.u),al=clamp(P.vx*PK.dx+P.vz*PK.dz,1.5,7.5);P.vy=min(P.vy,K.up?7.8:6.8);const tt=2*P.vy/G+.12,want=PIPE.u+sd*(PIPE.w-.85),cu=(want-PK.U(P.x,P.z))/tt;P.pa=sd;P.vx=PK.dx*al+PK.ux*cu;P.vz=PK.dz*al+PK.uz*cu;P.ph=atan2(PK.dx*.75-PK.ux*sd*.8,PK.dz*.75-PK.uz*sd*.8)}}
  else{P.y=g;P.sv+=(gv-P.sv)*(1-exp(-dt*9));

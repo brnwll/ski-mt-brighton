@@ -1,5 +1,5 @@
 /* ---------- build your own jumps: shovel, friends, and the ski patrol ---------- */
-const LIMIT=1.524,HMAX=3.2,ETA=9; // metres: five feet is the patrol's limit; seconds until the patrol arrives
+const LIMIT=1.524,HMAX=9.144,ETA=9; // metres: five feet is the patrol's limit; seconds until the patrol arrives
 const B={on:0,j:null,dig:0,fr:0,pack:0,packT:0,warn:0,last:null,ph:0},ft=h=>(h*3.281).toFixed(1);
 const wGeo=merge([[box(.38,.52,.27),0xffffff,T(0,1.08,.1,0,.3)],[new THREE.SphereGeometry(.15,12,9),0x22262e,T(0,1.48,.22)],[box(.2,.08,.06),0xf0a030,T(0,1.47,.36)],[new THREE.SphereGeometry(.1,8,6),0xe0a77c,T(0,1.42,.29)],...[-1,1].flatMap(s=>[[box(.16,.46,.18),0x252b38,T(s*.13,.68,.04,0,-.15)],[box(.14,.42,.15),0x252b38,T(s*.13,.3,.03,0,.12)],[box(.14,.18,.3),0x15171b,T(s*.13,.1,.05)],[box(.1,.1,.5),0xffffff,T(s*.24,1.05,.34,s*-.35,.45)]])]);
 const skiG=merge([-1,1].map(s=>[box(.09,.03,1.65),0xd8dde3,T(s*.13,.02,.05)])),shG=merge([[cyl(.02,.02,1.15,6),0xb98b52,T(0,0,0,0,PI/2)],[box(.3,.03,.36),0x2f7fd6,T(0,-.02,.74,0,-.12)],[box(.16,.035,.035),0x2b2f38,T(0,0,-.58)]]);
@@ -13,9 +13,9 @@ const bubs=[];function bubble(w,t,d=2.2){bubs.forEach(b=>{if(b.w===w)b.t=0});con
 function bubT(dt){for(const b of bubs){b.t-=dt;va.set(0,2.15,0).applyMatrix4(b.w.G.matrixWorld).project(cam);const on=b.t>0&&b.w.G.visible&&va.z<1&&abs(va.x)<1.15;b.e.style.opacity=on?1:0;if(on){b.e.style.left=clamp((va.x+1)/2*innerWidth,90,innerWidth-90)+'px';b.e.style.top=max(120,(1-va.y)/2*innerHeight)+'px'}if(b.t<=-.3)b.e.remove()}for(let i=bubs.length;i--;)if(bubs[i].t<=-.3)bubs.splice(i,1)}
 
 /* the snow itself */
-function shape(j){j.k=3+1.9*j.h;const n=15,m=34,p=[],no=[],ix=[];for(let i=0;i<=m;i++)for(let q=0;q<=n;q++){const f=i/m,s=f<.86?lerp(-j.k-.5,-.001,f/.86):lerp(.001,1.15,(f-.86)/.14),u=lerp(-2.3,2.3,q/n),x=j.x+j.dx*s-j.dz*u,z=j.z+j.dz*s+j.dx*u;p.push(x,gh(x,z)+.03,z);gn(x,z,nv);no.push(nv.x,nv.y,nv.z);if(i&&q){const w=n+1,k=i*w+q;ix.push(k-w-1,k-w,k-1,k-w,k,k-1)}}
+function shape(j){j.k=3+1.9*j.h;const n=15,m=34,p=[],no=[],ix=[];for(let i=0;i<=m;i++)for(let q=0;q<=n;q++){const f=i/m,s=f<.86?lerp(-j.k-.5,-.001,f/.86):lerp(.001,1.15,(f-.86)/.14),u=lerp(-jw(j.h)-.2,jw(j.h)+.2,q/n),x=j.x+j.dx*s-j.dz*u,z=j.z+j.dz*s+j.dx*u;p.push(x,gh(x,z)+.03,z);gn(x,z,nv);no.push(nv.x,nv.y,nv.z);if(i&&q){const w=n+1,k=i*w+q;ix.push(k-w-1,k-w,k-1,k-w,k,k-1)}}
  if(!j.m){j.m=new THREE.Mesh(new THREE.BufferGeometry(),snowMat);j.m.castShadow=j.m.receiveShadow=true;j.m.frustumCulled=false;scene.add(j.m)}const g=j.m.geometry;g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(no,3));g.setIndex(ix);
- if(j.done&&!j.lip){const v=[];for(let i=0;i<8;i++){const c=(o,q)=>{const u=lerp(-1.35,1.35,q/8),x=j.x+j.dx*o-j.dz*u,z=j.z+j.dz*o+j.dx*u;return[x,gh(x,z)+.06,z]},a=c(-.32,i),b=c(-.32,i+1),d=c(-.06,i),e=c(-.06,i+1);v.push(...a,...b,...d,...b,...e,...d)}const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(v,3));j.lip=new THREE.Mesh(G,new THREE.MeshBasicMaterial({color:0x2a7fe0,side:THREE.DoubleSide}));scene.add(j.lip)}}
+ if(j.done&&!j.lip){const v=[];for(let i=0;i<8;i++){const c=(o,q)=>{const u=lerp(-1.35,1.35,q/8)*jw(j.h)/2.1,x=j.x+j.dx*o-j.dz*u,z=j.z+j.dz*o+j.dx*u;return[x,gh(x,z)+.06,z]},a=c(-.32,i),b=c(-.32,i+1),d=c(-.06,i),e=c(-.06,i+1);v.push(...a,...b,...d,...b,...e,...d)}const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(v,3));j.lip=new THREE.Mesh(G,new THREE.MeshBasicMaterial({color:0x2a7fe0,side:THREE.DoubleSide}));scene.add(j.lip)}}
 function melt(j){for(const m of[j.m,j.lip])if(m){scene.remove(m);m.geometry.dispose()}const i=CJ.indexOf(j);if(i>=0)CJ.splice(i,1);if(B.last===j)B.last=null;saveJ()}
 const saveJ=()=>store.set('jumps',JSON.stringify(CJ.filter(j=>j.done).map(j=>[j.x,j.z,j.dx,j.dz,j.h].map(v=>round(v*1000)/1000))));
 function loadJ(){try{for(const a of JSON.parse(store.get('jumps','[]')).slice(-6)){if(!a.every(Number.isFinite)||a[4]>HMAX+.1)continue;const j={x:a[0],z:a[1],dx:a[2],dz:a[3],h:a[4],k:3+1.9*a[4],done:1};CJ.push(j);shape(j)}}catch(e){}}
@@ -32,7 +32,7 @@ function startBuild(){if(P.st!='ski'||P.air||B.on)return;if(hypot(P.vx,P.vz)>9){
  const dx=sin(P.h),dz=cos(P.h),x=P.x+dx*6,z=P.z+dz*6,bad=badSpot(x,z,dx,dz);if(bad){say(bad,1.8);return}
  const done=CJ.filter(j=>j.done);if(done.length>=6)melt(done[0]);endRace();
  const j={x,z,dx,dz,h:.12,k:3.2,done:0};CJ.push(j);Object.assign(B,{on:1,j,dig:0,fr:0,pack:0,warn:0,ph:0,hold:0});P.st='build';P.vx=P.vy=P.vz=0;tkl=null;stand();shape(j);say(TOUCH?'Hold Shovel to build':'Hold Space to shovel',2.6);B.side=1;thump(200,.2)}
-const stand=()=>{const j=B.j,x=j.x-j.dx*1.6+j.dz*2.9,z=j.z-j.dz*1.6-j.dx*2.9;P.x=x;P.z=z;P.y=gh(x,z);P.h=atan2(j.x-j.dx*1.6-x,j.z-j.dz*1.6-z);gn(x,z,P.n)};
+const stand=()=>{const j=B.j,W=jw(j.h)+.8,x=j.x-j.dx*1.6+j.dz*W,z=j.z-j.dz*1.6-j.dx*W;P.x=x;P.z=z;P.y=gh(x,z);P.h=atan2(j.x-j.dx*1.6-x,j.z-j.dz*1.6-z);gn(x,z,P.n)};
 function callFriends(){if(!B.on||B.fr)return;B.fr=.01;tone2(880,.12);setTimeout(()=>tone2(1320,.25),140);say('Friends are on the way!',1.6);FR.forEach((w,i)=>{w.st='in';w.t=-i*.25;w.b.material.color.set([0x2f7fe8,0x23a05a,0xf08a24][i])})}
 const tone2=(f,d)=>{if(!ac||!snd)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*1.12,t+d);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(mg);o.start();o.stop(t+d+.02)};
 const whistle=()=>{for(let i=0;i<3;i++)setTimeout(()=>tone2(2300+i*60,.16),i*190)};
@@ -43,25 +43,25 @@ const puffJ=(j,n)=>{for(let i=0;i<n;i++)spray(j.x-j.dx*rnd()*j.k+(rnd()-.5)*2,gh
 function finishJ(){const j=B.j,big=j.h>LIMIT;j.done=1;shape(j);saveJ();B.last=j;leaveB();B.cheer=1;tone2(660,.12);setTimeout(()=>tone2(990,.3),120);if(B.fr)bubble(FR[0],big?'That thing is HUGE!':'Nice one! You first!',3);
  say(`${ft(j.h)} ft jump  ·  ${big?'the patrol was too late':'ready to ride'}`,2.6);hike()}
 // back up the hill for a run at your jump
-function runIn(j){let best=null;for(let s=14;s<=64;s+=2){const x=j.x-j.dx*s,z=j.z-j.dz*s;if(!inPoly(x,z)||gh(x,z)<gh(x+j.dx*2,z+j.dz*2)+.05&&s>24)break;if(![...(grid.get(gk(x,z))||[])].some(c=>hypot(c.x-x,c.z-z)<1.6))best=[x,z]}return best}
-function hike(){const j=B.last;if(!j||(P.st!='ski'&&P.st!='crash'))return;const p=runIn(j);if(!p)return;const f=$('fade');f.style.opacity=.9;setTimeout(()=>f.style.opacity=0,240);place(p[0],p[1],atan2(j.x-p[0],j.z-p[1]),3)}
+function runIn(j){let best=null;const far=64+16*max(0,j.h-LIMIT*2.1);for(let s=14;s<=far;s+=2){const x=j.x-j.dx*s,z=j.z-j.dz*s;if(!inPoly(x,z)||gh(x,z)<gh(x+j.dx*2,z+j.dz*2)+.05&&s>24)break;if(![...(grid.get(gk(x,z))||[])].some(c=>hypot(c.x-x,c.z-z)<1.6))best=[x,z]}return best}
+function hike(){const j=B.last;if(!j||(P.st!='ski'&&P.st!='crash'))return;const p=runIn(j);if(!p)return;const f=$('fade');f.style.opacity=.9;setTimeout(()=>f.style.opacity=0,240);place(p[0],p[1],atan2(j.x-p[0],j.z-p[1]),3+2.2*max(0,j.h-LIMIT*2.1))}
 
 function buildT(dt){if(P.st!='build'&&B.on){B.on=0;shov.visible=false;if(!B.j.done)melt(B.j)}
  const j=B.j;B.tm=(B.tm||0)+dt;
  if(B.on){const dig=!B.pack&&!B.smash&&(K.hop||B.hold)&&j.h<HMAX,crew=B.fr>=1;
   B.dig+=((dig||B.pack?1:0)-B.dig)*min(1,dt*9);if(dig||B.pack)B.ph+=dt*(B.pack?14:8.5);
-  if(dig){const was=j.h;j.h=min(HMAX,j.h+dt*(crew?.62:.2));B.re=(B.re||0)+dt;if(B.re>.07){B.re=0;shape(j)}if(rnd()<dt*(crew?40:15))spray(j.x-j.dx*rnd()*2,gh(j.x-j.dx*.6,j.z-j.dz*.6)+.2,j.z-j.dz*rnd()*2,(rnd()-.5)*1.6,1.4,(rnd()-.5)*1.6,.8);if(sin(B.ph)<0&&B.s1>=0)thump(130+rnd()*50,.13);B.s1=sin(B.ph);
+  if(dig){const was=j.h;j.h=min(HMAX,j.h+dt*(crew?.62+.1*j.h:.2));B.re=(B.re||0)+dt;if(B.re>.07){B.re=0;shape(j)}if(rnd()<dt*(crew?40:15))spray(j.x-j.dx*rnd()*2,gh(j.x-j.dx*.6,j.z-j.dz*.6)+.2,j.z-j.dz*rnd()*2,(rnd()-.5)*1.6,1.4,(rnd()-.5)*1.6,.8);if(sin(B.ph)<0&&B.s1>=0)thump(130+rnd()*50,.13);B.s1=sin(B.ph);
    if(was<=LIMIT&&j.h>LIMIT&&!B.warn){B.warn=1;whistle();Object.assign(PT,{st:'in',t:0,eta:ETA,j});say(crew?'Over 5 ft! Patrol is coming. Finish it fast!':'Over 5 ft! Patrol is coming. Call your friends!',3)}}
   if(B.pack){B.pack+=dt;if(B.pack>=B.packT||(crew&&B.packT>2&&(B.packT=B.pack+1.1,0)))finishJ()}
   if(B.on)stand();
  }
  // friends
- FR.forEach((w,i)=>{if(!w.st)return;w.t+=dt;const q=w.j=B.on?B.j:w.j||B.last;if(!q){w.st='';w.G.visible=false;return}const a=[[-1.2,2.7],[-3.6,-2.7],[-.4,-2.9]][i],tx=q.x+q.dx*a[0]-q.dz*a[1],tz=q.z+q.dz*a[0]+q.dx*a[1],hd=atan2(q.x-q.dx*1.6-tx,q.z-q.dz*1.6-tz);
+ FR.forEach((w,i)=>{if(!w.st)return;w.t+=dt;const q=w.j=B.on?B.j:w.j||B.last;if(!q){w.st='';w.G.visible=false;return}const a=[[-1.2,2.7],[-3.6,-2.7],[-.4,-2.9]][i],gw=jw(q.h)-2.1,tx=q.x+q.dx*a[0]-q.dz*(a[1]+Math.sign(a[1])*gw),tz=q.z+q.dz*a[0]+q.dx*a[1],hd=atan2(q.x-q.dx*1.6-tx,q.z-q.dz*1.6-tz);
   if(w.st=='in'){const f=clamp(w.t/2,0,1),e=f*f*(3-2*f),s=34*(1-e),sw=sin(w.t*5+i)*2*(1-e),ux=-q.dz,uz=q.dx,x=tx-q.dx*s+ux*(sw+(i-1)*3*(1-e)),z=tz-q.dz*s+uz*(sw+(i-1)*3*(1-e));seat3(w,x,z,f<.93?atan2(q.dx,q.dz)+cos(w.t*5+i)*.4:hd);w.sh.visible=false;w.s.visible=true;if(f<1&&rnd()<.5)spray(x,gh(x,z)+.05,z,0,.6,0,.5);if(f>=1){w.st='dig';if(i==0){B.fr=1;bubble(w,'Let\'s do this!',1.6)}}}
   else if(w.st=='dig'){const go=B.on&&(B.pack||((K.hop||B.hold)&&B.j.h<HMAX));w.ph=(w.ph||i)+dt*(go?10:2);seat3(w,tx,tz,hd);w.sh.visible=true;w.sh.position.set(0,.8+(go?.22*sin(w.ph):0),.55);w.sh.rotation.x=go?.35+.5*sin(w.ph+.8):.9;w.b.rotation.x=go?.18+.14*sin(w.ph):0;if(!B.on){w.st='watch';w.t=0;w.j=q}}
-  else if(w.st=='watch'){const a2=[[4,5.2],[7,-5.2],[8,5.4]][i],x=q.x+q.dx*a2[0]-q.dz*a2[1],z=q.z+q.dz*a2[0]+q.dx*a2[1],f=sm(0,1.4,w.t);w.sh.visible=false;w.b.rotation.x=0;w.hop=max(0,w.hop-dt);const look=atan2(P.x-x,P.z-z);seat3(w,lerp(tx,x,f),lerp(tz,z,f),f<1?atan2(q.dx,q.dz):look,w.hop>0?abs(sin(w.hop*9))*.35:0);if(CJ.indexOf(q)<0||hypot(P.x-x,P.z-z)>220){w.st='';w.G.visible=false}}});
+  else if(w.st=='watch'){const a2=[[4,5.2],[7,-5.2],[8,5.4]][i],x=q.x+q.dx*a2[0]-q.dz*(a2[1]+Math.sign(a2[1])*gw),z=q.z+q.dz*a2[0]+q.dx*a2[1],f=sm(0,1.4,w.t);w.sh.visible=false;w.b.rotation.x=0;w.hop=max(0,w.hop-dt);const look=atan2(P.x-x,P.z-z);seat3(w,lerp(tx,x,f),lerp(tz,z,f),f<1?atan2(q.dx,q.dz):look,w.hop>0?abs(sin(w.hop*9))*.35:0);if(CJ.indexOf(q)<0||hypot(P.x-x,P.z-z)>220){w.st='';w.G.visible=false}}});
  // ski patrol
- if(PT.st){PT.t+=dt;const q=PT.j,ux=-q.dz,uz=q.dx,tx=q.x-q.dx*(q.k*.5)+ux*3.2,tz=q.z-q.dz*(q.k*.5)+uz*3.2,hd=atan2(q.x-q.dx*1.5-tx,q.z-q.dz*1.5-tz);PT.sh.visible=PT.st=='smash';PT.b.rotation.x=0;
+ if(PT.st){PT.t+=dt;const q=PT.j,ux=-q.dz,uz=q.dx,tx=q.x-q.dx*(q.k*.5)+ux*(jw(q.h)+1.1),tz=q.z-q.dz*(q.k*.5)+uz*(jw(q.h)+1.1),hd=atan2(q.x-q.dx*1.5-tx,q.z-q.dz*1.5-tz);PT.sh.visible=PT.st=='smash';PT.b.rotation.x=0;
   if(PT.st=='in'){const f=clamp(PT.t/PT.eta,0,1),s=75*(1-f),w=sin(PT.t*2.6)*4*(1-f);let x=tx-q.dx*s+ux*w,z=tz-q.dz*s+uz*w;if(!inPoly(x,z)){x=tx-q.dx*min(s,14);z=tz-q.dz*min(s,14)}seat3(PT,x,z,f<.97?atan2(q.dx,q.dz)+cos(PT.t*2.6)*.5:hd);if(f<1&&rnd()<.6)spray(x,gh(x,z)+.05,z,0,.7,0,.6);if(PT.t>2&&!PT.y1){PT.y1=1;bubble(PT,'HEY! You kids!',2.2);whistle()}
    if(f>=1){PT.y1=0;PT.t=0;if(q.done){PT.st='nod';bubble(PT,'…How did you build that so fast?',3);tone2(300,.4)}else{PT.st='yell';B.smash=1;B.pack=0;bubble(PT,`${ft(q.h)} FEET?! Are you NUTS?!`,2.4);shake=1;whistle();thump(70,.5)}}}
   else if(PT.st=='yell'){seat3(PT,tx,tz,hd,abs(sin(PT.t*11))*.08);PT.b.rotation.x=.18+.1*sin(PT.t*16);if(PT.t>2){PT.st='smash';PT.t=0;PT.n=0}}

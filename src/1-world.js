@@ -36,7 +36,7 @@ const mogul=(x,z)=>{const s=MG.S(x,z),u=MG.U(x,z),m=mogMask(x,z,s,u);if(!m)retur
  return m*((1+.16*sin(s*.23+u*.6))*(.78*Math.pow(p,1.35)+.15*(cos(a*PI/2)+1))-.42)}; // a bump to one side or the other every 4 m, and a roll across each row
 const fallYaw=(x,z)=>atan2(baseH(x-5,z)-baseH(x+5,z),baseH(x,z-5)-baseH(x,z+5)); // straight down the hill, ignoring bumps
 // jumps the player has built: x,z is the lip, dx,dz points downhill, h is height, k is ramp length
-const CJ=[],cjY=(x,z)=>{let y=0;for(const j of CJ){const X=x-j.x,Z=z-j.z,s=X*j.dx+Z*j.dz;if(s<-j.k||s>.8)continue;const u=abs(-X*j.dz+Z*j.dx);if(u>2.1)continue;y=max(y,j.h*(1-sm(1.35,2.1,u))*(s<=0?(s/j.k+1)**2:1-s/.8))}return y},nearCJ=(x,z)=>CJ.some(j=>hypot(x-j.x,z-j.z)<j.k+1.5);
+const jw=h=>Math.max(2.1,1.15+.3*h),CJ=[],cjY=(x,z)=>{let y=0;for(const j of CJ){const X=x-j.x,Z=z-j.z,s=X*j.dx+Z*j.dz;if(s<-j.k||s>.8)continue;const W=jw(j.h),u=abs(-X*j.dz+Z*j.dx);if(u>W)continue;y=max(y,j.h*(1-sm(W*.643,W,u))*(s<=0?(s/j.k+1)**2:1-s/.8))}return y},nearCJ=(x,z)=>CJ.some(j=>hypot(x-j.x,z-j.z)<j.k+jw(j.h)-.6);
 const gh=(x,z)=>CJ.length?ghill(x,z)+cjY(x,z):ghill(x,z);
 const inPark=(x,z)=>{const s=PK.S(x,z),u=PK.U(x,z);return s>PK.s0&&s<PK.s1&&u>PK.u0&&u<PK.u1};
 const pipeIn=(s,u)=>s>114&&s<262&&abs(u-PIPE.u)<PIPE.w+.4;
