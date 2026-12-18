@@ -199,7 +199,7 @@ function findRun(){let b=null,m=1;for(const r of runs){const d=runD(r,P.x,P.z)/(
 const good={x:0,z:0,h:0};
 function checkState(){if(Number.isFinite(P.x+P.y+P.z+P.vx+P.vy+P.vz+P.h+P.turn)){good.x=P.x;good.z=P.z;good.h=P.h}else{console.warn('Ski Mt. Brighton: recovered from a bad position');place(good.x,good.z,good.h,2)}
  for(const k in ps)if(typeof ps[k]=='number'&&!Number.isFinite(ps[k]))ps[k]=0;if(!Number.isFinite(P.turn))P.turn=0;if(!Number.isFinite(cyaw+cp.x+cp.y+cp.z+ct.x+ct.y+ct.z+pc)){cyaw=P.h;pc=0;camSnap=true}if(!Number.isFinite(sn.x+sn.y+sn.z))sn.set(0,1,0)}
-function update(dt){checkState();swipeT(dt);const w=dt*ts;clock+=w;moveLifts(w);lifts(dt);raceT(dt);buildT(dt);
+function update(dt){checkState();swipeT(dt);const w=dt*ts;clock+=w;moveLifts(w);lifts(dt);raceT(dt);buildT(dt);spitT(dt);
  if(P.st=='ski'||P.st=='crash'){acc=min(acc+dt,.1);while(acc>=1/120){step(1/120);raceStep(1/120);acc-=1/120;if(P.st!='ski'&&P.st!='crash')break}}
  moveNpc(w);flM.uniforms.t.value=clock%6000;sprayT(dt);
  const sp=hypot(P.vx,P.vz),ride=P.st=='ride',sk_=P.st=='ski';

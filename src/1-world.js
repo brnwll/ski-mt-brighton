@@ -1,4 +1,3 @@
-{
 'use strict';
 const $=i=>document.getElementById(i), V=(x,y,z)=>new THREE.Vector3(x,y,z), {sin,cos,abs,min,max,PI,sqrt,hypot,atan2,exp,floor,round}=Math;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, sm=(a,b,v)=>{v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v)};

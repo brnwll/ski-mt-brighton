@@ -216,4 +216,3 @@ return{open,close,key,addGold,get on(){return on},dbg:{get s(){return{mode,ph,pt
 /* going in and out of the lodge */
 function enterLodge(){if(arc.on||paused)return;paused=true;Object.keys(K).forEach(k=>K[k]=0);const v=$('fade');v.style.opacity=1;setTimeout(()=>{$('hud').hidden=true;v.style.opacity=0;arc.open(()=>{v.style.opacity=1;setTimeout(()=>{place(LODGE.x+LODGE.fx*13,LODGE.z+LODGE.fz*13,LODGE.a);$('hud').hidden=false;paused=false;v.style.opacity=0;say('Back to the snow',1.6)},260)})},420)}
 arc.addGold();window.SKI.arc=arc;window.SKI.LODGE=LODGE;window.SKI.enterLodge=enterLodge;
-}

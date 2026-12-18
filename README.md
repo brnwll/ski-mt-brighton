@@ -71,6 +71,7 @@ Don't edit `index.html` or the top-level `sw.js` by hand: the build overwrites t
 | `src/4-jumps.js` | Building jumps, friends and the ski patrol |
 | `src/5-swipe.js` | One-thumb phone controls |
 | `src/6-arcade.js` | The easter egg |
+| `src/7-spit.js` | Riders on the chairs spitting at you as you pass underneath |
 | `src/sw.js` | Offline play; the build turns it into `sw.js` |
 | `manifest.webmanifest`, `icons/` | Home screen name and icon |
 | `data/terrain.json` | Elevation grid, tree positions, lift end points, ski area boundary |
