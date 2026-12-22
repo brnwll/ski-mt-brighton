@@ -30,6 +30,22 @@ On a phone or tablet, one thumb does everything. Put it down anywhere and slide 
 
 Ski into the coloured ring at the bottom of a lift to ride it. Time speeds up until you reach the top. You slide off facing uphill, so turn around to head down the run.
 
+### VR
+
+Open the game's web address in the headset's browser and press Drop in: on a Quest it starts in VR by itself. On a computer with a VR headset connected, a Play in VR button appears. Browsers only allow VR on `https://` pages (or `localhost`).
+
+| Control | Action |
+| --- | --- |
+| Thumbstick | Turn |
+| Right trigger | Push off, then tuck |
+| Left trigger | Slow down and stop |
+| A or X | Hop, or pop off a jump |
+| B | Back to the top of the run |
+| Y | Edge darkening: off, medium or strong |
+| Click the stick | Re-centre the view |
+
+Flips, spins, building jumps and the lodge are left out of VR for now.
+
 ### Building jumps
 
 Stop on a slope, point downhill and press J. Hold Space to shovel, then Enter to pack it down. Over 5 ft, the ski patrol comes to smash it. Press F to call friends: they shovel three times faster, and only with their help can a big one be packed before the patrol arrives. Up to six jumps are saved in your browser.
@@ -72,6 +88,7 @@ Don't edit `index.html` or the top-level `sw.js` by hand: the build overwrites t
 | `src/5-swipe.js` | One-thumb phone controls |
 | `src/6-arcade.js` | The easter egg |
 | `src/7-spit.js` | Riders on the chairs spitting at you as you pass underneath |
+| `src/8-vr.js` | VR: headset view, controllers, floating messages |
 | `src/sw.js` | Offline play; the build turns it into `sw.js` |
 | `manifest.webmanifest`, `icons/` | Home screen name and icon |
 | `data/terrain.json` | Elevation grid, tree positions, lift end points, ski area boundary |

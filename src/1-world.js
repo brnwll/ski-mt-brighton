@@ -3,6 +3,7 @@ const $=i=>document.getElementById(i), V=(x,y,z)=>new THREE.Vector3(x,y,z), {sin
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, sm=(a,b,v)=>{v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v)};
 let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 const TOUCH=matchMedia('(pointer:coarse)').matches; if(TOUCH)document.body.classList.add('tc');
+const HEADSET=/OculusBrowser|Quest|PicoBrowser|Wolvic/i.test(navigator.userAgent),VR={on:false}; // VR itself is in 8-vr.js
 
 /* ---------- terrain: 3.52 m USGS grid, cubic-upsampled x2 ---------- */
 const S=3.52,HALF=240*S/2,wx=p=>(p-390)*S,wz=p=>(p-180)*S;
@@ -87,10 +88,10 @@ const inPoly=(x,z,P=poly)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i+
 
 /* ---------- renderer ---------- */
 let gl;try{gl=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'high-performance'})}catch(e){$('load').textContent='This game needs WebGL, which this browser has turned off.';throw e}
-let PR=min(devicePixelRatio||1,TOUCH?1.75:2);gl.setPixelRatio(PR);gl.shadowMap.enabled=true;gl.shadowMap.type=THREE.PCFSoftShadowMap;
+let PR=min(devicePixelRatio||1,TOUCH?1.75:2);gl.setPixelRatio(PR);gl.shadowMap.enabled=true;gl.shadowMap.type=HEADSET?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(62,1,.15,5200);scene.fog=new THREE.Fog(0xffffff,200,1900);
 const sun=new THREE.DirectionalLight(0xffffff,2.5),hemi=new THREE.HemisphereLight(0xffffff,0xffffff,1.5);scene.add(sun,sun.target,hemi);
-sun.castShadow=true;sun.shadow.mapSize.setScalar(TOUCH?1024:2048);{const s=sun.shadow.camera;s.left=s.bottom=-46;s.right=s.top=46;s.near=1;s.far=320;sun.shadow.bias=-.0006;sun.shadow.normalBias=.05}
+sun.castShadow=true;sun.shadow.mapSize.setScalar(TOUCH||HEADSET?1024:2048);{const s=sun.shadow.camera;s.left=s.bottom=-46;s.right=s.top=46;s.near=1;s.far=320;sun.shadow.bias=-.0006;sun.shadow.normalBias=.05}
 const lampNear=new THREE.PointLight(0xffe6bd,0,60,1.2);scene.add(lampNear);
 const U={uNight:{value:0},uPow:{value:0},uShade:{value:new THREE.Color()},uT:{value:0}};
 const TOD={
@@ -214,5 +215,5 @@ for(let i=0;i<26;i++){const t=i/25,x=wx(lerp(404,466,t)),z=wz(lerp(106.5,94.5,t)
 function plant(list,geo,mat,cast,size=170){const m=new Map();for(const t of list){const k=floor(t[0]/size)+','+floor(t[1]/size);(m.get(k)||m.set(k,[]).get(k)).push(t)}
  const q=new THREE.Quaternion(),up=V(0,1,0);for(const l of m.values()){const I=new THREE.InstancedMesh(geo,mat,l.length);l.forEach((t,i)=>{q.setFromAxisAngle(up,t[4]);I.setMatrixAt(i,new THREE.Matrix4().compose(V(t[0],farH(t[0],t[1])-.15,t[1]),q,V(t[3],t[3]*(1+.2*sin(t[4])),t[3])));col.setHSL(.6,.1,.86+.14*sin(t[4]*3));I.setColorAt(i,col)});I.castShadow=cast;I.computeBoundingSphere();scene.add(I)}}
 plant(trees.filter(t=>t[2]),pineG,VC,true);for(let k=0;k<3;k++)plant(trees.filter(t=>!t[2]&&t[5]==k),cross,bareM[k],true);
-{const far=[[],[],[]];const nF=TOUCH?1500:2800;for(let i=0;i<nF;i++){const a=rnd()*2*PI,r=440+rnd()*rnd()*1500,x=cos(a)*r*1.1,z=sin(a)*r*1.1;if(max(abs(x),abs(z))<HALF+3||sin(x*.008)*cos(z*.009+1)>.45)continue;far[rnd()<.35?0:rnd()<.5?1:2].push([x,z,0,1+rnd()*.7,rnd()*6,0])}
+{const far=[[],[],[]];const nF=TOUCH||HEADSET?1500:2800;for(let i=0;i<nF;i++){const a=rnd()*2*PI,r=440+rnd()*rnd()*1500,x=cos(a)*r*1.1,z=sin(a)*r*1.1;if(max(abs(x),abs(z))<HALF+3||sin(x*.008)*cos(z*.009+1)>.45)continue;far[rnd()<.35?0:rnd()<.5?1:2].push([x,z,0,1+rnd()*.7,rnd()*6,0])}
  plant(far[0],pineFar,VC,false,700);plant(far[1],cross,bareM[0],false,700);plant(far[2],cross,bareM[1],false,700)}

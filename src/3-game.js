@@ -45,7 +45,7 @@ function track(x,z,h,skid){if(tkl&&hypot(tkl.x-x,tkl.z-z)<(P.mg?.18:.4))return;c
 const SN=1100,spP=new Float32Array(SN*3).fill(-999),spV=new Float32Array(SN*3),spL=new Float32Array(SN),spG=new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(spP,3)),spM=new THREE.PointsMaterial({map:dot,size:.42,transparent:true,opacity:.75,depthWrite:false});const spr=new THREE.Points(spG,spM);spr.frustumCulled=false;scene.add(spr);let spi=0;
 const spray=(x,y,z,vx,vy,vz,j=1)=>{const i=spi=(spi+1)%SN;spP[i*3]=x+(rnd()-.5)*.5;spP[i*3+1]=y+rnd()*.12;spP[i*3+2]=z+(rnd()-.5)*.5;spV[i*3]=vx+(rnd()-.5)*2*j;spV[i*3+1]=vy+rnd()*1.6*j;spV[i*3+2]=vz+(rnd()-.5)*2*j;spL[i]=.35+rnd()*.5};
 function sprayT(dt){for(let i=0;i<SN;i++)if(spL[i]>0){spL[i]-=dt;spV[i*3+1]-=6*dt;for(let k=0;k<3;k++)spP[i*3+k]+=spV[i*3+k]*dt;if(spL[i]<=0)spP[i*3+1]=-999}spG.attributes.position.needsUpdate=true}
-const flN=TOUCH?900:1800,flM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:{value:0},c:{value:V(0,0,0)},k:{value:new THREE.Color(0xffffff)},s:{value:1}},vertexShader:`uniform float t,s;uniform vec3 c;varying float a;void main(){vec3 p=position*44.;p.y-=t*1.5;p.x+=t*.7+sin(t*.6+position.z*40.)*.6;p=mod(p-c,44.)-22.+c;vec4 m=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=s*(1.+position.x)*.045/-m.z;a=smoothstep(22.,10.,-m.z)*smoothstep(.6,2.5,-m.z);}`,fragmentShader:`uniform vec3 k;varying float a;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(k,a*.85*smoothstep(.5,.2,d));
+const flN=TOUCH||HEADSET?900:1800,flM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:{value:0},c:{value:V(0,0,0)},k:{value:new THREE.Color(0xffffff)},s:{value:1}},vertexShader:`uniform float t,s;uniform vec3 c;varying float a;void main(){vec3 p=position*44.;p.y-=t*1.5;p.x+=t*.7+sin(t*.6+position.z*40.)*.6;p=mod(p-c,44.)-22.+c;vec4 m=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=s*(1.+position.x)*.045/-m.z;a=smoothstep(22.,10.,-m.z)*smoothstep(.6,2.5,-m.z);}`,fragmentShader:`uniform vec3 k;varying float a;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(k,a*.85*smoothstep(.5,.2,d));
 #include <colorspace_fragment>
 }`});const flG=new THREE.BufferGeometry();{const p=new Float32Array(flN*9);for(let i=0;i<p.length;i++)p[i]=i<flN*3?rnd():Math.random();flG.setAttribute('position',new THREE.BufferAttribute(p,3));flG.setDrawRange(0,flN)}let pow=0;const flakes=new THREE.Points(flG,flM);flakes.frustumCulled=false;scene.add(flakes);
 
@@ -166,7 +166,7 @@ function step(dt){if((rhy.t+=dt)>1.3&&rhy.n){if(rhy.n>=6)say(`${rhy.n} quick tur
   // follow the surface; smooth curves keep their speed
   const d=P.vx*n.x+P.vy*n.y+P.vz*n.z,a0=sqrt(P.vx*P.vx+P.vy*P.vy+P.vz*P.vz);P.vx-=d*n.x;P.vy-=d*n.y;P.vz-=d*n.z;const a1=sqrt(P.vx*P.vx+P.vy*P.vy+P.vz*P.vz);if(a1>.01&&ox*n.x+oy*n.y+oz*n.z>.9){const q=min(a0/a1,1.05);P.vx*=q;P.vy*=q;P.vz*=q}}
  stat.top=max(stat.top,sp);if(P.vy<0)stat.vert-=P.vy*dt;
- if(P.ghost<=0&&hypot(P.x-LODGE.x-LODGE.fx*7.6,P.z-LODGE.z-LODGE.fz*7.6)<1.9){enterLodge();return}
+ if(!VR.on&&P.ghost<=0&&hypot(P.x-LODGE.x-LODGE.fx*7.6,P.z-LODGE.z-LODGE.fz*7.6)<1.9){enterLodge();return}
  if(P.ghost<=0&&!race.on){const s=RC.S(P.x,P.z),c=RC.U(P.x,P.z);if(abs(c)<2.4&&s>.2&&s<4.6&&sp<9){startRace();return}}
  if(P.ghost<=0||P.ghost<1.2)for(const l of LIFTS){const d=hypot(P.x-l.lp.x,P.z-l.lp.z);if(d<(l.kind?3.2:2.8)&&sp<13){endRace();P.st='queue';P.lift=l;P.t=0;P.q=[P.x,P.z,P.h];l.mine=-1;thump(300,.12)}}}
 
@@ -178,6 +178,7 @@ function lifts(dt){let want=1;const l=P.lift;
  else if(P.st=='ride'){const u=l.kind?(l.off+P.ch*l.gap)%l.P:(P.u+=l.speed*dt*ts),f=u/l.end;want=max(1.2,rideMax*1.25*sm(0,.1,f+.012)*sm(1.005,.9,f)+1);
   l.pos(min(u,l.end),lo);const s=l.kind?lerp(0,3.58,1):0;P.px=P.x;P.x=lo.x;P.z=lo.z;P.h=l.yaw;if(l.kind){P.y=max(lo.y-3.58,gh(P.x,P.z)-.12)}else{P.x-=l.rx*.45;P.z-=l.rz*.45;P.y=gh(P.x,P.z)}gn(P.x,P.z,P.n);
   if(u>=l.end-.2){const keepT=ts;unload(l);camSnap=false;ts=min(keepT,2);P.ghost=3;say('Turn around for '+[...new Set(l.runs.map(r=>r.name))].join('  ·  '),3)}}
+ if(VR.on)want=min(want,3); // a gentler fast-forward when you're really sitting in the chair
  ts+=(want-ts)*(1-exp(-dt*(want>ts?3:9)));if(P.st=='ski'&&ts<1.02)ts=1}
 
 /* ---------- camera ---------- */
@@ -219,14 +220,14 @@ function update(dt){checkState();swipeT(dt);const w=dt*ts;clock+=w;moveLifts(w);
  if((hudT-=dt)<0){hudT=.1;curRun=sk_||P.st=='crash'||P.st=='gate'?findRun():curRun;const s3=sqrt(P.vx*P.vx+P.vz*P.vz+(P.air||1?P.vy*P.vy:0));$('mph').textContent=ride?0:round(s3*2.237);const sg=$('sign');const L=P.lift&&!sk_?P.lift:null,key=L?'l'+L.id:P.mg?'mog':curRun?curRun.name:'-';if(sg.dataset.k!==key){sg.dataset.k=key;const l=L||(P.mg?byId.yellow:curRun?.lift);$('sgt').textContent=L?L.name+(L.kind?' Chair':L.name=='Rapid Tow'?'':' tow'):P.mg?'Moguls':curRun?curRun.name:'Open slope';sg.style.setProperty('--c',l?l.c:'#f7fafd');sg.style.setProperty('--t',l?l.t:'#14213d');$('sgi').innerHTML=!L&&curRun?icon(P.mg?'di':curRun.d):P.mg&&!L?icon('di'):''}
   $('ride').hidden=!ride;if(ride){const l=P.lift,u=l.kind?(l.off+P.ch*l.gap)%l.P:P.u;$('rt').textContent=`Time ×${max(1,round(ts))}`;$('rb').style.width=clamp(u/l.end*100,0,100)+'%';$('rb').style.background=l.id=='black'?'#fff':l.c}
   if(sk_&&msgT<=0&&sp<9&&P.ghost<=0&&!race.on&&$('rslt').hidden&&hypot(P.x-RC.at(3,0)[0],P.z-RC.at(3,0)[1])<16&&RC.S(P.x,P.z)<5)say('Ski under the Start banner to race',.5);
-  if(sk_&&msgT<=0&&sp<9&&P.ghost<=0)for(const l of LIFTS){const d=hypot(P.x-l.lp.x,P.z-l.lp.z);if(d<24)say(`Ski into the ring to ride ${l.name}`,.5)}mini()}
+  if(sk_&&msgT<=0&&sp<9&&P.ghost<=0)for(const l of LIFTS){const d=hypot(P.x-l.lp.x,P.z-l.lp.z);if(d<24)say(`Ski into the ring to ride ${l.name}`,.5)}if(!VR.on)mini()}
  if(race.show>0&&(race.show-=dt)<=0)$('rslt').hidden=true;
  if(msgT>0&&(msgT-=dt)<=0)msgEl.style.opacity=0}
 function light(){const f=playing?P:{x:20,y:20,z:10};sun.target.position.set(f.x,f.y,f.z);sun.position.set(f.x,f.y,f.z).addScaledVector(sunD,150);sky.position.copy(cam.position);flM.uniforms.c.value.copy(cam.position)}
-function resize(){const w=innerWidth,h=innerHeight;gl.setPixelRatio(PR);gl.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();flM.uniforms.s.value=gl.domElement.height*(pow?1.5:1);halo.material.size=9;if(paused){light();gl.render(scene,cam)}}
+function resize(){if(VR.on)return;const w=innerWidth,h=innerHeight;gl.setPixelRatio(PR);gl.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();flM.uniforms.s.value=gl.domElement.height*(pow?1.5:1);halo.material.size=9;if(paused){light();gl.render(scene,cam)}}
 addEventListener('resize',resize);
 let last=0,slowN=0,frames=0;
-function frame(t){requestAnimationFrame(frame);const dt=clamp((t-last)/1000,0,.05);const rawD=t-last;last=t;if(paused||document.hidden)return;
+function frame(t){const dt=clamp((t-last)/1000,0,.05);const rawD=t-last;last=t;if(VR.on){VR.frame(dt,rawD);return}if(paused||document.hidden)return;
  if(playing){update(dt);camera(dt)}else{clock+=dt;moveLifts(dt);moveNpc(dt);flM.uniforms.t.value=clock;tourCam(dt)}
  light();gl.render(scene,cam);for(const l of LIFTS)l.ring.material.opacity=.55+.4*sin(clock*3/max(1,ts*.4));
  // step quality down on slow devices
@@ -272,11 +273,11 @@ addEventListener('keydown',e=>{if(arc.on){arc.key(e,1);return}if(e.metaKey||e.ct
 addEventListener('keyup',e=>{if(arc.on){arc.key(e,0);return}const k=KM[e.code];if(k=='jump')K.hop=0;else if(k)K[k]=0});addEventListener('blur',()=>Object.keys(K).forEach(k=>K[k]=0));
 document.querySelectorAll('#touch button').forEach(b=>{const k=b.dataset.k,s=v=>e=>{e.preventDefault();b.classList.toggle('on',!!v);if(k=='jump'){K.hop=v;if(v&&!P.air&&P.st=='ski')K.jump=1}else K[k]=v;if(v)try{b.setPointerCapture(e.pointerId)}catch(x){}};b.addEventListener('pointerdown',s(1));for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,s(0));b.addEventListener('contextmenu',e=>e.preventDefault())});
 $('c').addEventListener('pointerdown',e=>{if(SW.on&&e.pointerType!='mouse')return;drag=[e.clientX,e.clientY];try{$('c').setPointerCapture(e.pointerId)}catch(x){}});$('c').addEventListener('pointermove',e=>{if(!drag||!playing)return;oy-=(e.clientX-drag[0])*.006;op=clamp(op+(e.clientY-drag[1])*.004,-.3,1.1);drag=[e.clientX,e.clientY]});for(const n of['pointerup','pointercancel'])$('c').addEventListener(n,()=>drag=null);
-document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('visibilitychange',()=>{if(ac&&!paused)document.hidden?ac.suspend():ac.resume()});
+document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('visibilitychange',()=>{if(ac&&!paused&&!VR.on)document.hidden?ac.suspend():ac.resume()});
 
 /* ---------- boot ---------- */
 function boot(sv){sv=sv||{};resize();setTod(sv.tod||store.get('tod','gold'));setJ(store.get('jk',JC[0]));setRider(store.get('rd','ski'));setF(+store.get('fl','1'));setS(snd);mapS=drawMap(336,false);mapB=drawMap(1100,true);moveLifts(0);moveNpc(0);loadJ();$('load').remove();
- if(sv.on){playing=true;$('hud').hidden=false;place(sv.x,sv.z,sv.h);Object.assign(stat,sv.stat);openMap()}else $('title').hidden=false;light();requestAnimationFrame(t=>{last=t;frame(t)})}
+ if(sv.on){playing=true;$('hud').hidden=false;place(sv.x,sv.z,sv.h);Object.assign(stat,sv.stat);openMap()}else $('title').hidden=false;light();last=performance.now();gl.setAnimationLoop(frame)} // three.js runs the loop, so it can switch to the headset's clock
 const hot=window.claude?.hot;try{hot?.snapshot?.(()=>({on:playing,x:P.x,z:P.z,h:P.h,tod,stat}))}catch(e){}
 window.SKI={mogul,rhy,YF,dropMog,RC,MG,race,startRace,raceStep,P,PK,dropPark,setRider,pose:poseAny,ps,K,LIFTS,runs,byId,update,camera,light,gl,scene,cam,dropAt,toLodge,setTod,begin,stat,gh,place,tourCam,resize,get ts(){return ts},stop(){paused=true},snap(){camSnap=true},render(){light();gl.render(scene,cam)}};
 const fontsReady=Promise.race([Promise.all([document.fonts?.load('900 40px Overpass'),document.fonts?.load('700 20px Overpass')]).catch(()=>0),new Promise(r=>setTimeout(r,1500))]);
