@@ -162,16 +162,7 @@ snowMat.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{uG:{value:gmap},uD:{valu
  sn=mix(sn,mix(vec3(.66,.78,.88),vec3(.86,.92,.97),ns(vW.xz*.06)),dm_.g);
  float out_=1.-in_;if(out_>0.){float wd=smoothstep(.50,.62,ns(vW.xz*.006)*.65+ns(vW.xz*.021)*.35)*smoothstep(430.,620.,max(abs(vW.x),abs(vW.z)));sn=mix(sn,mix(vec3(.30,.31,.33),vec3(.50,.49,.50),ns(vW.xz*vec2(.09,.16))),wd*.8);}
  diffuseColor.rgb=sn;`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
- totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.9,.74)*gm_.b*uNight*.56;`)
- // physically based snow: groomed is smoother than fresh snow, powder softer still, frozen ponds glassy, the lot rough
- .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
- roughnessFactor=mix(mix(.78,.6,rp_*(1.-uPow)),.84,uPow);roughnessFactor=mix(roughnessFactor,.16,dm_.g);roughnessFactor=mix(roughnessFactor,.88,pl);`)
- .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
- #if NUM_DIR_LIGHTS>0
- {vec2 c_=floor(vW.xz*34.);float g_=h2(c_+floor(vW.y*3.));float k_=step(.9965,g_)*smoothstep(14.,2.,ds_)*(1.-dm_.g)*(1.-pl);
- if(k_>0.){normal=normalize(mix(normal,normalize(directionalLights[0].direction+normalize(vViewPosition)),.85));roughnessFactor=.05;}}
- #endif`)};
-if(snowMat.pbr){snowMat.pbr.uDS.value=.9;snowMat.pbr.uDK.value=.5;snowMat.pbr.uDR.value=.2;snowMat.pbr.uDT.value=PBRD.coarse}
+ totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.9,.74)*gm_.b*uNight*.56;`)};
 {const K=60;for(let cj=0;cj<8;cj++)for(let ci=0;ci<8;ci++){const n=K+1,p=new Float32Array(n*n*3),no=new Float32Array(n*n*3),ix=new Uint16Array(K*K*6);let o=0;
  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const a=ci*K+i,b=cj*K+j,k=(j*n+i)*3,h=(q,r)=>Hf[clamp(r,0,M-1)*M+clamp(q,0,M-1)];p[k]=a*CELL-HALF;p[k+1]=h(a,b);p[k+2]=b*CELL-HALF;
   const ps=PK.S(p[k],p[k+2]),pu=PK.U(p[k],p[k+2]);if(ps>PK.s0&&ps<PK.s1&&pu>PK.u0&&pu<PK.u1)p[k+1]=gh(p[k],p[k+2])-(ps>PK.s0+3&&ps<PK.s1-3&&pu>PK.u0+3&&pu<PK.u1-3?7:0); // the fine park mesh covers this
