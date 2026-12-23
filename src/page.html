@@ -42,6 +42,7 @@ p{margin:0}
 .run[aria-pressed=true]{outline:4px solid var(--ink);outline-offset:2px}
 .run svg{height:13px;width:auto;display:block}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.gfxn{margin:.3em 0 0;font-size:.8em;opacity:.7;min-height:1em}
 .seg{display:flex;border:2px solid var(--ink);border-radius:6px;overflow:hidden}
 .seg button{flex:1;min-height:42px;padding:4px 12px 0;white-space:nowrap;font-size:15px}
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
@@ -62,6 +63,7 @@ p{margin:0}
   <div><h2>Ride on</h2><div class="seg" data-rd></div></div>
   <div><h2>Time of day</h2><div class="seg" data-tod></div></div>
   <div><h2>Snow</h2><div class="seg" data-fl></div></div>
+  <div><h2>Graphics</h2><div class="seg" data-gfx></div><p class="gfxn"></p></div>
   <div><h2>Jacket</h2><div class="row" id="jk"></div></div>
   <div class="keys kb" id="kb"></div>
   <p class="small">Fan-made, not affiliated with the resort. Terrain: USGS 3DEP via AWS Terrain Tiles, height scaled to the published 230 ft. Lift lines: © OpenStreetMap contributors. Blue, Green, Orange and the bunny tow are placed from an old trail map, and the terrain park, moguls and slalom hill from memory.</p>
@@ -147,6 +149,7 @@ p{margin:0}
     <div><h2>Ride on</h2><div class="seg" data-rd></div></div>
   <div><h2>Time of day</h2><div class="seg" data-tod></div></div>
   <div><h2>Snow</h2><div class="seg" data-fl></div></div>
+  <div><h2>Graphics</h2><div class="seg" data-gfx></div><p class="gfxn"></p></div>
     <div hidden><h2>Phone controls</h2><div class="seg" data-ct></div></div>
     <div hidden><h2>Swipe steering</h2><div class="seg" data-se></div></div>
     <div class="row"><button class="ib" id="melt" style="height:46px" hidden>Clear my jumps</button><button class="ib" id="lodge" style="height:46px">Go to the lodge</button></div>

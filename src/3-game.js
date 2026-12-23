@@ -35,7 +35,7 @@ function poseBoard(){ // sideways stance: chest faces q (the toe side), head loo
   sho.set(che.x-q*.02,che.y+.02,che.z+s*.2);const sw=sin((ps.ph||0))*ps.push;han.set(che.x+q*.16,che.y-.22+ps.air*.16+sw*.1,che.z+s*(.5+ps.air*.08));
   if(gr>.02&&s<0)han.lerp(vc.set(q*.14,.06,-.02).clone(),gr);if(ps.tow>.02&&s>0)han.lerp(vc.set(-.35,1,.42).clone(),ps.tow);
   elb.copy(sho).add(han).multiplyScalar(.5);elb.y-=.07;elb.x-=q*.05;setL(fig.arm[i],sho,elb);setL(fig.fore[i],elb,han);fig.glove[i].position.copy(han)})}
-function poseAny(){if(rider=='board'&&ps.sit<.5&&!(ps.dig>.5))poseBoard();else{pose();for(const p of fig.pole)p.visible=rider!='board'&&!(ps.dig>.3);if(rider=='board'&&ps.dig>.5){brd.position.set(.5,0,0);brd.rotation.set(0,0,0)}else if(rider=='board'){brd.position.set(0,.19,.46);brd.rotation.set(0,1.15,0,'YXZ')}}}
+function poseAny(){if(rider=='board'&&ps.sit<.5&&!(ps.dig>.5))poseBoard();else{pose();for(const p of fig.pole)p.visible=rider!='board'&&!(ps.dig>.3);if(rider=='board'&&ps.dig>.5){brd.position.set(.5,0,0);brd.rotation.set(0,0,0)}else if(rider=='board'){brd.position.set(0,.19,.46);brd.rotation.set(0,1.15,0,'YXZ')}}if(DRESS)DRESS()}
 
 /* ---------- tracks, spray, snowfall ---------- */
 const TN=1000,tkG=new THREE.BufferGeometry(),tkP=new Float32Array(TN*8*3);tkG.setAttribute('position',new THREE.BufferAttribute(tkP,3));{const ix=[];for(let i=0;i<TN*2;i++){const q=i*4;ix.push(q,q+1,q+2,q+1,q+3,q+2)}tkG.setIndex(ix)}
@@ -224,12 +224,12 @@ function update(dt){checkState();swipeT(dt);const w=dt*ts;clock+=w;moveLifts(w);
  if(race.show>0&&(race.show-=dt)<=0)$('rslt').hidden=true;
  if(msgT>0&&(msgT-=dt)<=0)msgEl.style.opacity=0}
 function light(){const f=playing?P:{x:20,y:20,z:10};sun.target.position.set(f.x,f.y,f.z);sun.position.set(f.x,f.y,f.z).addScaledVector(sunD,150);sky.position.copy(cam.position);flM.uniforms.c.value.copy(cam.position)}
-function resize(){if(VR.on)return;const w=innerWidth,h=innerHeight;gl.setPixelRatio(PR);gl.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();flM.uniforms.s.value=gl.domElement.height*(pow?1.5:1);halo.material.size=9;if(paused){light();gl.render(scene,cam)}}
+function resize(){if(VR.on)return;const w=innerWidth,h=innerHeight;gl.setPixelRatio(PR);gl.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();flM.uniforms.s.value=gl.domElement.height*(pow?1.5:1);halo.material.size=9;if(paused){light();draw()}}
 addEventListener('resize',resize);
 let last=0,slowN=0,frames=0;
 function frame(t){const dt=clamp((t-last)/1000,0,.05);const rawD=t-last;last=t;if(VR.on){VR.frame(dt,rawD);return}if(paused||document.hidden)return;
  if(playing){update(dt);camera(dt)}else{clock+=dt;moveLifts(dt);moveNpc(dt);flM.uniforms.t.value=clock;tourCam(dt)}
- light();gl.render(scene,cam);for(const l of LIFTS)l.ring.material.opacity=.55+.4*sin(clock*3/max(1,ts*.4));
+ light();draw();for(const l of LIFTS)l.ring.material.opacity=.55+.4*sin(clock*3/max(1,ts*.4));
  // step quality down on slow devices
  if(++frames>60&&rawD<400){slowN=rawD>27?slowN+1:max(0,slowN-.5);if(slowN>50){slowN=0;if(PR>1){PR=max(1,PR-.35);resize()}else if(sun.castShadow){sun.castShadow=false}}}}
 
@@ -255,13 +255,13 @@ const picks=[...LIFTS.filter(l=>!l.extra),{id:'park',name:'Terrain Park',c:'#142
 const mark=()=>document.querySelectorAll('#runs .run').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l==start));
 btns('runs',l=>{start=l;mark()});mark();btns('runs2',l=>{go2(l);resume()});
 $('stripe').innerHTML=picks.slice(0,9).map(l=>`<i style="background:${l.c}"></i>`).join('');
-document.querySelectorAll('[data-tod]').forEach(s=>{s.innerHTML=Object.keys(TOD).map(k=>`<button data-v="${k}">${TOD[k].n}</button>`).join('');s.addEventListener('click',e=>{const v=e.target.dataset.v;if(v){setTod(v);if(paused){light();gl.render(scene,cam)}}})});
-document.querySelectorAll('[data-rd]').forEach(s=>{s.innerHTML='<button data-v="ski">Skis</button><button data-v="board">Snowboard</button>';s.addEventListener('click',e=>{const v=e.target.dataset.v;if(v){setRider(v);if(paused){poseAny();light();gl.render(scene,cam)}}})});
+document.querySelectorAll('[data-tod]').forEach(s=>{s.innerHTML=Object.keys(TOD).map(k=>`<button data-v="${k}">${TOD[k].n}</button>`).join('');s.addEventListener('click',e=>{const v=e.target.dataset.v;if(v){setTod(v);if(paused){light();draw()}}})});
+document.querySelectorAll('[data-rd]').forEach(s=>{s.innerHTML='<button data-v="ski">Skis</button><button data-v="board">Snowboard</button>';s.addEventListener('click',e=>{const v=e.target.dataset.v;if(v){setRider(v);if(paused){poseAny();light();draw()}}})});
 const JC=['#d9242b','#1f5fd0','#f5c518','#15803d','#f07f1a','#14213d','#e0559a'],setJ=c=>{jkM.color.set(c);store.set('jk',c);document.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c==c))};
 $('jk').innerHTML=JC.map((c,i)=>`<button class="sw" data-c="${c}" style="background:${c}" aria-label="${['Red','Blue','Yellow','Green','Orange','Navy','Pink'][i]} jacket"></button>`).join('');$('jk').addEventListener('click',e=>e.target.dataset.c&&setJ(e.target.dataset.c));
 const keys=[['← →','Turn'],['↑','Push off, then tuck for speed'],['↓','Slow down and stop'],['Space','Hop, or pop off a jump'],['In the air','← → helicopter, ↓ backflip, ↑ front flip, Space grab'],['J','Build a jump'],['H','Hike back up to your jump'],['R','Start the slalom race'],['B','Skis or snowboard'],['C','First-person view'],['M','Trail map and menu']].map(k=>`<b>${k[0]}</b><span>${k[1]}</span>`).join('');$('kb').innerHTML=$('kb2').innerHTML=keys;if(TOUCH){$('kb').hidden=true;$('kb2').classList.remove('kb')}
 const setF=v=>{v=[0,1,2].includes(v)?v:1;flakes.visible=v>0;pow=v==2?1:0;U.uPow.value=pow;store.set('fl',v);flG.setDrawRange(0,pow?flN*3:flN);flM.uniforms.s.value=gl.domElement.height*(pow?1.5:1);setTod(tod);document.querySelectorAll('[data-fl] button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v==v))}; // powder day: heavy snow, deep untracked snow everywhere but the pipe and the race course
-document.querySelectorAll('[data-fl]').forEach(s=>{s.innerHTML='<button data-v="0">Clear</button><button data-v="1">Snowing</button><button data-v="2">Powder day</button>';s.addEventListener('click',e=>{const v=e.target.dataset.v;if(v){setF(+v);if(paused||!playing){light();gl.render(scene,cam)}}})});
+document.querySelectorAll('[data-fl]').forEach(s=>{s.innerHTML='<button data-v="0">Clear</button><button data-v="1">Snowing</button><button data-v="2">Powder day</button>';s.addEventListener('click',e=>{const v=e.target.dataset.v;if(v){setF(+v);if(paused||!playing){light();draw()}}})});
 const setS=v=>{snd=v;store.set('snd',v?1:0);$('snd').textContent=v?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',v);if(mg)mg.gain.value=v?.8:0};
 function begin(){if(pow)setTimeout(()=>{if(playing&&!paused)say('Powder day: 14 inches of fresh overnight',3)},3700);audio();playing=true;paused=false;cam.clearViewOffset();$('title').hidden=true;$('hud').hidden=false;go2(start);swipeStart();if(SW.on&&start!='slalom'&&start!='moguls')say('Thumb down anywhere, then slide to turn',3.4);else if(start!='slalom'&&start!='moguls')say(start=='park'?(TOUCH?'In the air, hold a button to flip or spin':'In the air: ← → helicopter, ↓ backflip, ↑ front flip'):TOUCH?'Arrows turn. Stop to build a jump':'Carve with ← →, tuck with ↑',3.4)}
 function openMap(){if(!playing||paused)return;paused=true;Object.keys(K).forEach(k=>K[k]=0);big();$('map').hidden=false;$('hud').hidden=true;if(ac)ac.suspend();$('res').focus({preventScroll:true})}
@@ -279,6 +279,6 @@ document.addEventListener('gesturestart',e=>e.preventDefault());document.addEven
 function boot(sv){sv=sv||{};resize();setTod(sv.tod||store.get('tod','gold'));setJ(store.get('jk',JC[0]));setRider(store.get('rd','ski'));setF(+store.get('fl','1'));setS(snd);mapS=drawMap(336,false);mapB=drawMap(1100,true);moveLifts(0);moveNpc(0);loadJ();$('load').remove();
  if(sv.on){playing=true;$('hud').hidden=false;place(sv.x,sv.z,sv.h);Object.assign(stat,sv.stat);openMap()}else $('title').hidden=false;light();last=performance.now();gl.setAnimationLoop(frame)} // three.js runs the loop, so it can switch to the headset's clock
 const hot=window.claude?.hot;try{hot?.snapshot?.(()=>({on:playing,x:P.x,z:P.z,h:P.h,tod,stat}))}catch(e){}
-window.SKI={mogul,rhy,YF,dropMog,RC,MG,race,startRace,raceStep,P,PK,dropPark,setRider,pose:poseAny,ps,K,LIFTS,runs,byId,update,camera,light,gl,scene,cam,dropAt,toLodge,setTod,begin,stat,gh,place,tourCam,resize,get ts(){return ts},stop(){paused=true},snap(){camSnap=true},render(){light();gl.render(scene,cam)}};
+window.SKI={mogul,rhy,YF,dropMog,RC,MG,race,startRace,raceStep,P,PK,dropPark,setRider,pose:poseAny,ps,K,LIFTS,runs,byId,update,camera,light,gl,scene,cam,dropAt,toLodge,setTod,begin,stat,gh,place,tourCam,resize,get ts(){return ts},stop(){paused=true},snap(){camSnap=true},render(){light();draw()}};
 const fontsReady=Promise.race([Promise.all([document.fonts?.load('900 40px Overpass'),document.fonts?.load('700 20px Overpass')]).catch(()=>0),new Promise(r=>setTimeout(r,1500))]);
 fontsReady.then(()=>{for(const o of scene.children)if(o.isGroup)o.traverse(q=>{if(q.userData.sg){const m=q.material;m.map=m.emissiveMap=q.userData.sg()}});hot?.ready?hot.ready(boot):boot(hot?.data)});

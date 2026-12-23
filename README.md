@@ -81,14 +81,17 @@ Don't edit `index.html` or the top-level `sw.js` by hand: the build overwrites t
 | File | What's in it |
 | --- | --- |
 | `src/page.html` | Page markup, styles, menus and on-screen controls |
+| `src/0-pbr.js` | Physically based materials: every material is made as a MeshStandardMaterial with roughness, metalness and triplanar detail normal/roughness maps (VR headsets keep the cheaper ones) |
 | `src/1-world.js` | Lift and run definitions, terrain, snow, sky, trees, time-of-day settings |
 | `src/2-lifts-and-buildings.js` | Signs, lodge, cars, fences, lamps, chairlifts, rope tows, other skiers |
 | `src/3-game.js` | Skier and snowboarder, physics, lift riding, camera, sound, trail map, interface |
+| `src/3b-rider.js` | Detailed skier and snowboarder gear (skis, boots, poles, helmet, goggles, mittens, board and bindings) that follows the poses in 3-game.js |
 | `src/4-jumps.js` | Building jumps, friends and the ski patrol |
 | `src/5-swipe.js` | One-thumb phone controls |
 | `src/6-arcade.js` | The easter egg |
 | `src/7-spit.js` | Riders on the chairs spitting at you as you pass underneath |
 | `src/8-vr.js` | VR: headset view, controllers, floating messages |
+| `src/9-post.js` | Rendering pipeline: sky-based image lighting (PMREM), ambient occlusion, atmosphere, TAA, motion blur, bloom, ACES tone mapping and grading; the Graphics setting (Auto/Low/Medium/High) and adaptive resolution |
 | `src/sw.js` | Offline play; the build turns it into `sw.js` |
 | `manifest.webmanifest`, `icons/` | Home screen name and icon |
 | `data/terrain.json` | Elevation grid, tree positions, lift end points, ski area boundary |

@@ -8,7 +8,7 @@ read = lambda p: (root / p).read_text(encoding="utf-8")
 
 # The scripts share one block scope, so they are joined in this order.
 # all the game files share one block scope, so they can use each other's names
-js = "{\n" + "".join(read(f"src/{f}") for f in ("1-world.js", "2-lifts-and-buildings.js", "3-game.js", "4-jumps.js", "5-swipe.js", "6-arcade.js", "7-spit.js", "8-vr.js")) + "\n}\n"
+js = "{\n" + "".join(read(f"src/{f}") for f in ("0-pbr.js", "1-world.js", "2-lifts-and-buildings.js", "3-game.js", "3b-rider.js", "4-jumps.js", "5-swipe.js", "6-arcade.js", "7-spit.js", "8-vr.js", "9-post.js")) + "\n}\n"
 html = read("src/page.html").replace("__DATA__", read("data/terrain.json")).replace("__JS__", js)
 (root / "index.html").write_text(html, encoding="utf-8")
 print(f"index.html: {len(html) // 1024} KB")
